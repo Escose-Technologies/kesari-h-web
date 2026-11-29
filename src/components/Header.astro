@@ -1,0 +1,98 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site, whatsappLink, type Lang } from '../data/site';
+import { t, prefix } from '../i18n/ui';
+
+interface Props { lang: Lang; altHref: string; pathname: string }
+const { lang, altHref, pathname } = Astro.props;
+const tr = t(lang);
+const p = prefix(lang);
+
+const nav = [
+  { href: `${p}/doctor/`, label: tr('nav.doctor') },
+  { href: `${p}/diseases/`, label: tr('nav.diseases') },
+  { href: `${p}/gallery/`, label: tr('nav.gallery') },
+  { href: `${p}/branches/`, label: tr('nav.branches') },
+  { href: `${p}/reviews/`, label: tr('nav.reviews') },
+];
+const isCurrent = (href: string) => pathname.startsWith(href);
+const primaryName = site.name[lang];
+const secondaryName = site.name[lang === 'hi' ? 'en' : 'hi'];
+---
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href={`${p}/`} aria-label={`${primaryName} — ${tr('home.label')}`}>
+      <Logo size={52} />
+      <span class="wordmark" lang={lang}>
+        <span class="wm-main">{primaryName}</span>
+        <span class="wm-sub" lang={lang === 'hi' ? 'en' : 'hi'}>{secondaryName}</span>
+      </span>
+    </a>
+
+    <nav class="nav-desktop" aria-label={tr('nav.menu')}>
+      {nav.map((n) => (
+        <a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a>
+      ))}
+    </nav>
+
+    <div class="actions">
+      <a class="btn btn-call desk-only" href={`tel:${site.phone.main}`}>
+        <Icon name="phone" /> {site.phone.mainDisplay}
+      </a>
+      <a class="btn btn-wa desk-only" href={whatsappLink(tr('wa.message'))}>
+        <Icon name="whatsapp" /> {tr('cta.whatsapp')}
+      </a>
+      <a class="lang" href={altHref} hreflang={lang === 'hi' ? 'en' : 'hi'} lang={lang === 'hi' ? 'en' : 'hi'}
+        aria-label={tr('lang.switchLabel')}>{tr('lang.switch')}</a>
+    </div>
+  </div>
+
+  <nav class="nav-mobile" aria-label={tr('nav.menu')}>
+    <div class="wrap">
+      {nav.map((n) => (
+        <a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a>
+      ))}
+    </div>
+  </nav>
+</header>
+
+<style>
+  .site-header { background: #fff; border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 72px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); min-width: 0; }
+  .brand :global(.logo) { flex: none; }
+  .wordmark { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+  .wm-main { font-weight: 700; font-size: 19px; }
+  .wm-sub { font-size: 13px; color: var(--ink-soft); }
+  .actions { display: flex; align-items: center; gap: 10px; flex: none; }
+  .lang {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
+    border: 2px solid var(--kesari-deep); border-radius: 10px;
+    font-weight: 700; font-size: 16px; color: var(--kesari-deep); text-decoration: none;
+  }
+  .lang:hover { background: var(--tint); }
+  .nav-desktop, .desk-only { display: none; }
+
+  /* Mobile: all sections visible as a row (no hidden hamburger menu for elderly users) */
+  .nav-mobile { border-top: 1px solid var(--line); }
+  /* Wraps to a second line when needed (English) instead of hiding items off-screen */
+  .nav-mobile .wrap { display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+  .nav-mobile a, .nav-desktop a {
+    flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
+    border-radius: 10px; font-weight: 700; font-size: 17px; color: var(--ink); text-decoration: none;
+  }
+  .nav-mobile a:hover, .nav-desktop a:hover { background: var(--tint); color: var(--ink); }
+  .nav-mobile a[aria-current='page'], .nav-desktop a[aria-current='page'] { color: var(--kesari-deep); background: var(--tint); }
+
+  @media (max-width: 380px) {
+    .wm-main { font-size: 17px; }
+    .brand :global(.logo) { width: 44px; height: 44px; }
+  }
+  @media (min-width: 1024px) {
+    .nav-mobile { display: none; }
+    .nav-desktop { display: flex; gap: 2px; }
+    .desk-only { display: inline-flex; }
+    .bar { min-height: 84px; }
+  }
+</style>

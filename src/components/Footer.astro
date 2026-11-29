@@ -1,0 +1,69 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site, type Lang } from '../data/site';
+import { branches } from '../data/branches';
+import { t, prefix, formatTime } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const tr = t(lang);
+const p = prefix(lang);
+
+const hoursText = (b: (typeof branches)[number]) => {
+  const { opens, closes } = b.hours;
+  if (opens && closes) return `${formatTime(opens, lang)} – ${formatTime(closes, lang)}`;
+  if (closes) return lang === 'hi' ? `${formatTime(closes, lang)} ${tr('footer.until')}` : `${tr('footer.until')} ${formatTime(closes, lang)}`;
+  return tr('footer.hoursTbc');
+};
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap grid">
+    <div class="about">
+      <a class="f-brand" href={`${p}/`}>
+        <Logo variant="onColour" size={64} />
+        <span>{site.name[lang]}</span>
+      </a>
+      <p>{site.doctor.name[lang]}, {site.doctor.qualifications}</p>
+      <p class="reg">{tr('footer.reg')} {site.regNo}</p>
+    </div>
+
+    {branches.map((b) => (
+      <section class="branch" aria-labelledby={`f-${b.id}`}>
+        <h2 id={`f-${b.id}`}>{b.name[lang]}</h2>
+        <p>{b.address[lang]}</p>
+        <p>{tr('footer.daily')}: {hoursText(b)}</p>
+        <p class="links">
+          <a href={`tel:${b.phone}`}><Icon name="phone" /> {b.phoneDisplay}</a>
+          <a href={b.maps} target="_blank" rel="noopener"><Icon name="pin" /> {tr('cta.directionsFull')}</a>
+        </p>
+      </section>
+    ))}
+  </div>
+
+  <div class="wrap legal">
+    <p>{tr('footer.disclaimer')}</p>
+    <p>© {year} {site.name[lang]} · <a href={`${p}/disclaimer/`}>{tr('footer.legal')}</a></p>
+  </div>
+</footer>
+
+<style>
+  /* kesari-deep, not kesari: small white text needs 4.5:1 (5.2:1 here) */
+  .site-footer { background: var(--kesari-deep); color: #fff; margin-top: 64px; }
+  .grid { display: grid; gap: 28px; padding-block: 40px 28px; }
+  .site-footer p { font-size: 17px; line-height: 1.6; }
+  .site-footer a { color: #fff; }
+  .f-brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 22px; line-height: 1.2; text-decoration: none; margin-bottom: 10px; }
+  .f-brand :global(.logo) { flex: none; }
+  .reg { font-weight: 700; }
+  .branch h2 { color: #fff; font-size: 22px; margin-bottom: 6px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 8px; }
+  .links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; }
+  .links :global(svg) { width: 20px; height: 20px; }
+  .legal { border-top: 1px solid rgba(255, 255, 255, .35); padding-block: 18px 24px; display: grid; gap: 6px; }
+  .legal p { font-size: 15px; }
+  @media (min-width: 860px) {
+    .grid { grid-template-columns: 1.1fr 1fr 1fr; gap: 40px; }
+  }
+</style>

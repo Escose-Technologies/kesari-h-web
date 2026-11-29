@@ -1,0 +1,130 @@
+/* ============================================================
+   Kesari Homoeopathic Hospital — global styles
+   Tokens · base · buttons · logo animation · reveal · motion rules
+   ============================================================ */
+
+:root {
+  /* Brand (see PLAN.md §1) */
+  --kesari: #E4572E;        /* big areas, large text only (white on it = 3.7:1) */
+  --kesari-deep: #C2410C;   /* buttons & small text on colour (white = 5.2:1) */
+  --leaf: #0F7A4A;          /* logo green from the flex board (white = 5.4:1) */
+  --leaf-deep: #0B5E39;     /* green text, pressed states */
+  --haldi: #F5C518;         /* phone number / key info, always with dark text */
+  --ink: #2A211C;
+  --ink-soft: #5E5148;
+  --tint: #FFF4EC;
+  --line: #EADCCF;
+  --white: #FFFFFF;
+
+  --font: var(--font-mukta), 'Noto Sans Devanagari', system-ui, sans-serif;
+
+  --ease-draw: cubic-bezier(.65, 0, .35, 1);
+  --ease-grow: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+
+  --radius: 12px;
+  --gutter: 16px;
+  --max: 1120px;
+  --bar-h: 64px;
+}
+
+/* ---------- reset / base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  font-family: var(--font);
+  font-size: 18px;
+  line-height: 1.7;               /* Devanagari needs the extra room */
+  color: var(--ink);
+  background: var(--white);
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom)); /* room for the sticky action bar */
+}
+html[lang='en'] body { line-height: 1.6; }
+img, svg, video { display: block; max-width: 100%; height: auto; }
+a { color: var(--kesari-deep); text-underline-offset: 3px; }
+a:hover { color: var(--leaf-deep); }
+h1, h2, h3, h4 { line-height: 1.25; font-weight: 700; color: var(--ink); text-wrap: balance; }
+h1 { font-size: clamp(30px, 7vw, 52px); }
+h2 { font-size: clamp(26px, 5vw, 38px); }
+h3 { font-size: clamp(20px, 3.6vw, 24px); }
+p { text-wrap: pretty; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--leaf-deep); outline-offset: 3px; border-radius: 4px; }
+
+.wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: absolute; left: 8px; top: -60px; z-index: 100;
+  background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; text-decoration: none;
+}
+.skip-link:focus { top: 8px; color: #fff; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 52px; padding: 0 22px; border-radius: var(--radius); border: 2px solid transparent;
+  font-weight: 700; font-size: 18px; line-height: 1.2; text-decoration: none; white-space: nowrap;
+  transition: transform .1s var(--ease-out);
+}
+.btn:active { transform: scale(.97); }
+.btn svg { width: 22px; height: 22px; flex: none; }
+.btn-call { background: var(--haldi); color: var(--ink); }
+.btn-call:hover { color: var(--ink); background: #FFD43B; }
+.btn-wa { background: var(--leaf); color: #fff; }
+.btn-wa:hover { color: #fff; background: var(--leaf-deep); }
+.btn-primary { background: var(--kesari-deep); color: #fff; }
+.btn-primary:hover { color: #fff; background: #A8380A; }
+.btn-outline { background: #fff; color: var(--kesari-deep); border-color: var(--kesari-deep); }
+.btn-outline:hover { color: #A8380A; border-color: #A8380A; }
+
+/* ---------- logo (flex-board mark) ---------- */
+.k-fill { fill: var(--leaf); }
+.k-rib { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
+.k-ol { display: none; fill: #fff; stroke: #fff; stroke-width: 3.4; stroke-linejoin: round; }
+.logo--on-colour .k-ol { display: inline; }
+.leaf-grow, .leaf-sway { transform-box: view-box; transform-origin: 46px 25px; }
+.k-letter { transform-box: fill-box; transform-origin: center; }
+
+/* Intro: swoosh sweeps round → leaf grows → vein draws → K appears. 1.4s, first page of a visit only. */
+.intro .sw-mask { stroke-dasharray: 200; stroke-dashoffset: 200; animation: k-draw .7s var(--ease-draw) forwards; }
+.intro .leaf-grow { animation: k-grow .6s var(--ease-grow) .5s both; }
+.intro .k-rib { stroke-dasharray: 66; stroke-dashoffset: 66; animation: k-draw .35s ease-out 1s forwards; }
+.intro .k-letter { animation: k-in .4s var(--ease-out) 1s both; }
+@keyframes k-draw { to { stroke-dashoffset: 0; } }
+@keyframes k-grow { from { transform: scale(0) rotate(-20deg); } to { transform: none; } }
+@keyframes k-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* Hover / tap: the leaf sways on its base (separate <g>, never clashes with the intro) */
+@media (hover: hover) { .brand:hover .leaf-sway { animation: k-sway 1.2s ease-in-out; } }
+.brand:active .leaf-sway { animation: k-sway 1.2s ease-in-out; }
+@keyframes k-sway { 25% { transform: rotate(-5deg); } 60% { transform: rotate(3deg); } }
+
+/* ---------- scroll reveal + counters (JS adds .reveal-on to <html>) ---------- */
+.reveal-on [data-reveal] {
+  opacity: 0; transform: translateY(16px);
+  transition: opacity .5s var(--ease-out), transform .5s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+.reveal-on [data-reveal].is-visible { opacity: 1; transform: none; }
+.count { font-variant-numeric: tabular-nums; }
+
+/* ---------- motion rules ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; scroll-behavior: auto !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  body { padding-bottom: 0; }
+}

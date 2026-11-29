@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Kesari Homoeopathic Hospital">
+  <circle cx="60" cy="60" r="55" fill="none" stroke="#1E8E3E" stroke-width="5"/>
+  <path d="M60 94Q58 104 52 108" fill="none" stroke="#1E8E3E" stroke-width="4" stroke-linecap="round"/>
+  <path d="M60 100C24 85 20 44 60 14C100 44 96 85 60 100Z" fill="#1E8E3E"/>
+  <path d="M48 36V86M71 38L48 64M56 55L72 84" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

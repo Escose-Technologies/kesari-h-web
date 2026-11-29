@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import Placeholder from '../../components/pages/Placeholder.astro';
+import { pendingSections } from '../../components/pages/sections';
+export function getStaticPaths() {
+  return pendingSections.map((s) => ({ params: { section: s.slug }, props: { title: s.en } }));
+}
+const { title } = Astro.props;
+---
+<Base lang="en" title={`${title} | Kesari Homoeopathic Hospital`} description={title} noindex>
+  <Placeholder lang="en" title={title} />
+</Base>

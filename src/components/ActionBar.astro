@@ -1,0 +1,100 @@
+---
+// Sticky bottom bar on phones: Call | WhatsApp | Directions (popover with both branches).
+import Icon from './Icon.astro';
+import { site, whatsappLink, type Lang } from '../data/site';
+import { branches } from '../data/branches';
+import { t, prefix } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  /** Number to call (defaults to the main number; Jaipur pages pass the Jaipur number). */
+  phone?: string;
+  /** Pre-filled WhatsApp text (e.g. mentions the disease on a disease page). */
+  waText?: string;
+}
+const { lang, phone = site.phone.main, waText } = Astro.props;
+const tr = t(lang);
+---
+<nav class="actionbar" aria-label={tr('contact.label')}>
+  <a class="ab ab-call" href={`tel:${phone}`}><Icon name="phone" /><span>{tr('cta.callShort')}</span></a>
+  <a class="ab ab-wa" href={whatsappLink(waText ?? tr('wa.message'))}><Icon name="whatsapp" class="wa-icon" /><span>{tr('cta.whatsapp')}</span></a>
+  <button class="ab ab-dir" type="button" popovertarget="dir-pop" data-fallback={`${prefix(lang)}/branches/`}>
+    <Icon name="pin" /><span>{tr('cta.directions')}</span>
+  </button>
+</nav>
+
+<div id="dir-pop" class="dir-pop" popover>
+  <div class="dir-head">
+    <p class="dir-title">{tr('dir.title')}</p>
+    <button class="dir-close" type="button" popovertarget="dir-pop" popovertargetaction="hide" aria-label={tr('dir.close')}>
+      <Icon name="close" />
+    </button>
+  </div>
+  {branches.map((b) => (
+    <a class="dir-link" href={b.maps} target="_blank" rel="noopener">
+      <Icon name="pin" />
+      <span><b>{b.name[lang]}</b><small>{b.address[lang]}</small></span>
+    </a>
+  ))}
+</div>
+
+<script is:inline>
+  // Browsers without the Popover API: make Directions go to the branches page instead.
+  if (!HTMLElement.prototype.hasOwnProperty('popover')) {
+    document.querySelectorAll('[data-fallback]').forEach(function (b) {
+      b.addEventListener('click', function () { location.href = b.getAttribute('data-fallback'); });
+    });
+  }
+</script>
+
+<style>
+  .actionbar {
+    position: fixed; inset: auto 0 0 0; z-index: 50;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--ink);
+    box-shadow: 0 -2px 12px rgba(42, 33, 28, .15);
+  }
+  .ab {
+    min-height: var(--bar-h); display: flex; align-items: center; justify-content: center; gap: 8px;
+    border: 0; font-weight: 700; font-size: 18px; text-decoration: none; line-height: 1;
+    transition: transform .1s var(--ease-out);
+  }
+  .ab:active { transform: scale(.97); }
+  .ab :global(svg) { width: 24px; height: 24px; flex: none; }
+  .ab-call { background: var(--haldi); color: var(--ink); }
+  .ab-call:hover { color: var(--ink); }
+  .ab-wa { background: var(--leaf); color: #fff; }
+  .ab-wa:hover { color: #fff; }
+  .ab-dir { background: var(--kesari-deep); color: #fff; }
+
+  /* Soft pulse on the WhatsApp icon: once in each 8s cycle, starting 2s after load */
+  .ab-wa :global(.wa-icon) { animation: wa-pulse 8s var(--ease-out) 2s infinite; }
+  @keyframes wa-pulse { 0%, 15%, 100% { transform: scale(1); } 7% { transform: scale(1.18); } }
+
+  .dir-pop {
+    position: fixed; inset: auto 12px calc(var(--bar-h) + 12px + env(safe-area-inset-bottom)) 12px;
+    margin: 0; width: auto; max-width: 520px; padding: 16px; border: 0; border-radius: 16px;
+    background: #fff; color: var(--ink); box-shadow: 0 12px 40px rgba(42, 33, 28, .3);
+    opacity: 0; transform: translateY(12px);
+    transition: opacity .2s var(--ease-out), transform .2s var(--ease-out), overlay .2s allow-discrete, display .2s allow-discrete;
+  }
+  .dir-pop:popover-open { opacity: 1; transform: none; }
+  @starting-style { .dir-pop:popover-open { opacity: 0; transform: translateY(12px); } }
+  .dir-pop::backdrop { background: rgba(42, 33, 28, .35); }
+  .dir-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .dir-title { font-weight: 700; font-size: 19px; }
+  .dir-close { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: var(--tint); border-radius: 10px; }
+  .dir-link {
+    display: flex; gap: 12px; align-items: flex-start; padding: 14px; margin-top: 8px;
+    border: 2px solid var(--line); border-radius: 12px; color: var(--ink); text-decoration: none;
+  }
+  .dir-link:hover { border-color: var(--kesari-deep); color: var(--ink); }
+  .dir-link :global(svg) { width: 26px; height: 26px; flex: none; color: var(--kesari-deep); margin-top: 2px; }
+  .dir-link b { display: block; font-size: 19px; }
+  .dir-link small { display: block; font-size: 15px; color: var(--ink-soft); line-height: 1.5; }
+
+  @media (min-width: 1024px) {
+    .actionbar { display: none; }
+  }
+</style>

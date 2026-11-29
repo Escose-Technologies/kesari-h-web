@@ -1,0 +1,14 @@
+---
+// Placeholder for sections built in Phase 4. Keeps every menu link working meanwhile.
+import { type Lang } from '../../data/site';
+interface Props { lang: Lang; title: string }
+const { lang, title } = Astro.props;
+---
+<section class="wrap ph">
+  <h1>{title}</h1>
+  <p>{lang === 'hi' ? 'यह पेज जल्द तैयार होगा। तब तक कॉल या WhatsApp करें।' : 'This page is coming soon. Meanwhile, please call or WhatsApp us.'}</p>
+</section>
+<style>
+  .ph { padding-block: 48px; }
+  .ph p { margin-top: 12px; color: var(--ink-soft); }
+</style>

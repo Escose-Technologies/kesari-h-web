@@ -1,0 +1,33 @@
+---
+// Temporary homepage body for Phases 1–2. Phase 3 replaces this with the full homepage.
+import Icon from '../Icon.astro';
+import { site, whatsappLink, type Lang } from '../../data/site';
+import { t } from '../../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const tr = t(lang);
+const copy = {
+  hi: { h1: 'पुरानी बीमारियों का सुरक्षित होम्योपैथिक इलाज', sub: `${site.yearsExperience}+ वर्षों का अनुभव, चौमूं और जयपुर में` },
+  en: { h1: 'Safe homoeopathic treatment for long-standing illnesses', sub: `${site.yearsExperience}+ years of care in Chomu and Jaipur` },
+}[lang];
+---
+<section class="hero">
+  <div class="wrap">
+    <h1>{copy.h1}</h1>
+    <p class="sub">{copy.sub}</p>
+    <p class="doc">{site.doctor.name[lang]}, {site.doctor.qualifications} · {tr('footer.reg')} {site.regNo}</p>
+    <div class="ctas">
+      <a class="btn btn-call" href={`tel:${site.phone.main}`}><Icon name="phone" /> {tr('cta.call')} {site.phone.mainDisplay}</a>
+      <a class="btn btn-wa" href={whatsappLink(tr('wa.message'))}><Icon name="whatsapp" /> {tr('cta.whatsapp')}</a>
+    </div>
+  </div>
+</section>
+<style>
+  .hero { background: var(--kesari); color: #fff; padding-block: 40px 48px; }
+  .hero h1 { color: #fff; max-width: 18ch; }
+  .sub { font-size: 21px; font-weight: 700; margin-top: 12px; }
+  /* bold ≥ 18.66px counts as large text, so 3.7:1 on --kesari passes */
+  .doc { margin-top: 4px; font-weight: 700; font-size: 19px; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .ctas .btn-wa { border-color: #fff; }
+</style>
