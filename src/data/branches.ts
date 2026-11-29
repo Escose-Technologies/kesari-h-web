@@ -30,7 +30,7 @@ export const branches: Branch[] = [
     },
     phone: '+919983742000',
     phoneDisplay: '99837 42000',
-    maps: 'https://maps.app.goo.gl/8xE8oEDmBRqwwZ6N8',
+    maps: 'https://maps.app.goo.gl/VjijaryoKfrB4hH48', // official share link from the clinic
     geo: { lat: 27.1465277, lng: 75.7288417 },
     hours: { opens: null, closes: '19:00' }, // TODO: confirm opening time
     doctorDays: 'all',

@@ -13,9 +13,10 @@ export const site = {
   rating: { value: 4.9, count: 369, checked: '2026-11' },
   phone: { main: '+919983742000', mainDisplay: '99837 42000' },
   whatsapp: '919983742000',
+  email: 'kesarihomoeopathy@gmail.com', // public on the Facebook page
   social: {
     instagram: 'https://www.instagram.com/kesarihomoeopathic_/',
-    facebook: '', // TODO: add Facebook page URL
+    facebook: 'https://www.facebook.com/doctordinesh03',
   },
 } as const;
 

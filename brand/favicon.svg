@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 0 120 120">
-  <path d="M47 24A47 47 0 1 0 104.8 79.2A41 41 0 1 1 47 24Z" fill="#0F7A4A"/>
-  <path d="M42 26C54 2 98 -4 120 33C98 41 62 42 42 26Z" fill="#0F7A4A"/>
-  <g fill="#0F7A4A"><rect x="42" y="46" width="11" height="41"/><rect x="36" y="44" width="23" height="5"/><rect x="36" y="83" width="23" height="5"/><path d="M50 72L76 47L83 47L54 76Z"/><rect x="68" y="44" width="20" height="5"/><path d="M56 66L64 60L92 84L80 84Z"/><rect x="72" y="83" width="22" height="5"/></g>
-</svg>

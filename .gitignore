@@ -5,3 +5,9 @@ dist/
 .DS_Store
 .env
 .env.*
+
+# Working files kept on this machine only (not needed to build the site)
+PLAN.md
+designs/
+docs/
+brand/
