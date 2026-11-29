@@ -14,9 +14,16 @@ const variant = (/** @type {'devanagari'|'latin'} */ subset, /** @type {400|700}
   unicodeRange: /** @type {[string]} */ ([subset === 'devanagari' ? DEVANAGARI : LATIN]),
 });
 
+// Site URL: set SITE_URL (e.g. https://kesarihomoeopathy.in) in Vercel once the real domain is connected.
+// Until then the Vercel production URL is used and pages are marked noindex (not shown in Google).
+const SITE_URL = process.env.SITE_URL;
+const VERCEL_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const site = SITE_URL || (VERCEL_URL ? `https://${VERCEL_URL}` : 'https://kesarihomoeopathy.in');
+const INDEXABLE = Boolean(SITE_URL);
+
 export default defineConfig({
-  // TODO: replace with the final domain before launch.
-  site: 'https://kesarihomoeopathy.in',
+  site,
+  vite: { define: { __INDEXABLE__: JSON.stringify(INDEXABLE) } },
   trailingSlash: 'always',
   i18n: {
     defaultLocale: 'hi',
