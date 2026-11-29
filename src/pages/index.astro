@@ -1,9 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import HomeStub from '../components/pages/HomeStub.astro';
+import HomePage from '../components/pages/HomePage.astro';
+import { home } from '../i18n/home';
 ---
-<Base lang="hi"
-  title="केसरी होम्योपैथिक हॉस्पिटल – चौमूं व जयपुर | डॉ. दिनेश श्योराण"
-  description="चौमूं और जयपुर में केसरी होम्योपैथिक हॉस्पिटल। डॉ. दिनेश श्योराण (BHMS), 15+ वर्षों का अनुभव। कॉल करें 99837 42000।">
-  <HomeStub lang="hi" />
+<Base lang="hi" title={home.hi.title} description={home.hi.description}>
+  <HomePage lang="hi" />
 </Base>

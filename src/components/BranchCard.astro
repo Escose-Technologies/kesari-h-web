@@ -1,0 +1,47 @@
+---
+import Icon from './Icon.astro';
+import type { Branch } from '../data/branches';
+import type { Lang } from '../data/site';
+import { t, branchHours } from '../i18n/ui';
+
+interface Props {
+  branch: Branch;
+  lang: Lang;
+  labels: { doctor: string; hours: string };
+  headingLevel?: 'h2' | 'h3';
+  i?: number;
+}
+const { branch: b, lang, labels, headingLevel = 'h3', i = 0 } = Astro.props;
+const tr = t(lang);
+const H = headingLevel;
+---
+<article class="branch-card" id={b.id} data-reveal style={`--i:${i}`}>
+  <H class="bc-name">{b.name[lang]}</H>
+  <p class="bc-addr"><Icon name="pin" /> <span>{b.address[lang]}</span></p>
+  <dl class="bc-facts">
+    <div><dt>{labels.hours}</dt><dd>{tr('footer.daily')}, {branchHours(b.hours, lang)}</dd></div>
+    <div><dt class="visually-hidden">{labels.doctor}</dt><dd class="bc-doc">{labels.doctor}</dd></div>
+  </dl>
+  <div class="bc-actions">
+    <a class="btn btn-call" href={`tel:${b.phone}`}><Icon name="phone" /> {b.phoneDisplay}</a>
+    <a class="btn btn-outline" href={b.maps} target="_blank" rel="noopener"><Icon name="pin" /> {tr('cta.directionsFull')}</a>
+  </div>
+</article>
+
+<style>
+  .branch-card {
+    position: relative; display: flex; flex-direction: column; gap: 12px;
+    background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 22px 20px;
+    border-top: 6px solid var(--kesari);
+  }
+  .bc-name { font-size: 24px; }
+  .bc-addr { display: flex; gap: 8px; align-items: flex-start; }
+  .bc-addr :global(svg) { width: 22px; height: 22px; flex: none; margin-top: 4px; color: var(--kesari-deep); }
+  .bc-facts { display: grid; gap: 4px; }
+  .bc-facts dt { display: inline; font-weight: 700; }
+  .bc-facts dt::after { content: ': '; }
+  .bc-facts dd { display: inline; margin: 0; }
+  .bc-doc { color: var(--leaf); font-weight: 700; }
+  .bc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 6px; }
+  .bc-actions .btn { flex: 1 1 200px; }
+</style>

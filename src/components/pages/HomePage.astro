@@ -1,0 +1,314 @@
+---
+// Homepage body (PLAN.md §3). Sections: hero · stats · conditions · doctor · steps · branches · gallery · reviews · final CTA.
+import { Picture } from 'astro:assets';
+import Icon from '../Icon.astro';
+import ConditionIcon from '../ConditionIcon.astro';
+import BranchCard from '../BranchCard.astro';
+import { site, whatsappLink, type Lang } from '../../data/site';
+import { branches } from '../../data/branches';
+import { conditions } from '../../data/conditions';
+import { t, prefix } from '../../i18n/ui';
+import { home } from '../../i18n/home';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const tr = t(lang);
+const c = home[lang];
+const p = prefix(lang);
+const wa = whatsappLink(tr('wa.message'));
+
+// Real photos only: these sections appear automatically once images are added.
+const doctorPhotos = Object.values(
+  import.meta.glob<{ default: ImageMetadata }>('../../assets/doctor/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', { eager: true }),
+);
+const doctorPhoto = doctorPhotos[0]?.default;
+const galleryFiles = import.meta.glob<{ default: ImageMetadata }>(
+  '../../assets/gallery/*/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', { eager: true },
+);
+const gallery = Object.entries(galleryFiles)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .slice(0, 6)
+  .map(([path, m]) => ({
+    img: m.default,
+    alt: (path.split('/').pop() ?? '').replace(/\.\w+$/, '').replace(/^\d+[-_]?/, '').replace(/[-_]+/g, ' '),
+  }));
+const fmt = (n: number) => n.toLocaleString('en-IN');
+---
+<!-- 1 · Hero -->
+<section class="hero">
+  <svg class="hero-leaves" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+    <path class="hl hl1" d="M40 60c40-40 110-30 130 10-40 30-100 40-130-10z" />
+    <path class="hl hl2" d="M300 40c40-30 90-10 100 30-35 20-85 20-100-30z" />
+    <path class="hl hl3" d="M250 300c30-45 100-50 125-15-35 35-95 50-125 15z" />
+  </svg>
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <h1>{c.hero.h1}</h1>
+      <p class="hero-sub fade" style="--d:1">{c.hero.sub}</p>
+      <p class="hero-doc fade" style="--d:1">
+        {site.doctor.name[lang]}, {site.doctor.qualifications}
+        <span class="reg-chip">{tr('footer.reg')} {site.regNo}</span>
+      </p>
+      <div class="hero-ctas fade" style="--d:2">
+        <a class="btn btn-call" href={`tel:${site.phone.main}`}><Icon name="phone" /> {tr('cta.call')} {site.phone.mainDisplay}</a>
+        <a class="btn btn-wa" href={wa}><Icon name="whatsapp" /> {tr('cta.whatsapp')}</a>
+      </div>
+    </div>
+    <div class="hero-visual fade" style="--d:2" aria-hidden="true">
+      <img src="/logo-badge.svg" width="300" height="300" alt="" decoding="async" />
+      <p>{c.hero.tagline}</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · Trust numbers -->
+<section class="stats" aria-label={c.stats.label}>
+  <ul class="wrap stats-grid">
+    <li><b><span class="count" data-count={site.yearsExperience}>{site.yearsExperience}</span>+</b><span>{c.stats.years}</span></li>
+    <li><b><span class="count" data-count={site.patients}>{fmt(site.patients)}</span>+</b><span>{c.stats.patients}</span></li>
+    <li><b><span class="count" data-count={branches.length}>{branches.length}</span></b><span>{c.stats.branches}</span></li>
+    <li><b>{site.rating.value}<span class="star" aria-hidden="true">★</span></b><span>{c.stats.rating}</span></li>
+  </ul>
+</section>
+
+<!-- 3 · Conditions -->
+<section class="section" aria-labelledby="h-conditions">
+  <div class="wrap">
+    <h2 id="h-conditions">{c.conditions.h2}</h2>
+    <p class="intro">{c.conditions.intro}</p>
+    <ul class="cond-grid">
+      {conditions.map((cd, i) => (
+        <li data-reveal style={`--i:${i % 4}`}>
+          <a class="cond-card" href={`${p}/diseases/#${cd.slug}`}>
+            <span class="cond-icon"><ConditionIcon name={cd.icon} /></span>
+            <span class="cond-name">{cd.name[lang]}</span>
+            {lang === 'hi' && <span class="cond-en" lang="en">{cd.name.en}</span>}
+            <span class="cond-covers">{cd.covers[lang]}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="more"><a class="btn btn-outline" href={`${p}/diseases/`}>{c.conditions.all}</a></p>
+  </div>
+</section>
+
+<!-- 4 · Doctor -->
+<section class="section tint" aria-labelledby="h-doctor">
+  <div class="wrap doc-grid">
+    <div class="doc-visual" data-reveal>
+      {doctorPhoto ? (
+        <Picture src={doctorPhoto} formats={['avif', 'webp']} widths={[320, 640]} sizes="(min-width: 900px) 360px, 80vw"
+          alt={site.doctor.name[lang]} class="doc-photo" loading="lazy" />
+      ) : (
+        <div class="doc-card">
+          <img src="/logo-badge.svg" width="120" height="120" alt="" loading="lazy" decoding="async" />
+          <p class="dc-name">{site.doctor.name[lang]}</p>
+          <p>{site.doctor.qualifications}</p>
+          <p class="dc-reg">{tr('footer.reg')} {site.regNo}</p>
+        </div>
+      )}
+    </div>
+    <div data-reveal style="--i:1">
+      <h2 id="h-doctor">{c.doctor.h2}</h2>
+      <p>{c.doctor.p1}</p>
+      <p class="doc-days">{c.doctor.p2}</p>
+      <a class="btn btn-primary" href={`${p}/doctor/`}>{c.doctor.cta}</a>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · How it works (a real sequence, so numbered) -->
+<section class="section" aria-labelledby="h-steps">
+  <div class="wrap">
+    <h2 id="h-steps">{c.steps.h2}</h2>
+    <ol class="steps">
+      {c.steps.items.map((s, i) => (
+        <li data-reveal style={`--i:${i}`}>
+          <span class="step-n" aria-hidden="true">{i + 1}</span>
+          <h3>{s.t}</h3>
+          <p>{s.d}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<!-- 6 · Branches -->
+<section class="section tint" aria-labelledby="h-branches">
+  <div class="wrap">
+    <h2 id="h-branches">{c.branches.h2}</h2>
+    <p class="intro">{c.branches.intro}</p>
+    <div class="branch-grid">
+      {branches.map((b, i) => <BranchCard branch={b} lang={lang} labels={c.branches} i={i} />)}
+    </div>
+  </div>
+</section>
+
+<!-- 7 · Gallery preview (only when real photos exist) -->
+{gallery.length > 0 && (
+  <section class="section" aria-labelledby="h-gallery">
+    <div class="wrap">
+      <h2 id="h-gallery">{c.gallery.h2}</h2>
+      <ul class="gal-grid">
+        {gallery.map((g, i) => (
+          <li data-reveal style={`--i:${i % 3}`}>
+            <Picture src={g.img} formats={['avif', 'webp']} widths={[240, 480]} sizes="(min-width: 900px) 360px, 50vw"
+              alt={g.alt} loading="lazy" class="gal-img" />
+          </li>
+        ))}
+      </ul>
+      <p class="more"><a class="btn btn-outline" href={`${p}/gallery/`}>{c.gallery.all}</a></p>
+    </div>
+  </section>
+)}
+
+<!-- 8 · Reviews (real Google rating; quotes will be added only with patient consent) -->
+<section class="section" aria-labelledby="h-reviews">
+  <div class="wrap">
+    <div class="rating-panel" data-reveal>
+      <div class="rp-score">
+        <b>{site.rating.value}</b>
+        <span class="rp-stars" role="img" aria-label={c.reviews.outOf}>★★★★★</span>
+      </div>
+      <div>
+        <h2 id="h-reviews">{c.reviews.h2}</h2>
+        <p>{c.reviews.text}</p>
+        <a class="btn btn-outline" href={branches[0].maps} target="_blank" rel="noopener">{c.reviews.cta}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · Final call to action -->
+<section class="final" aria-labelledby="h-final">
+  <div class="wrap">
+    <h2 id="h-final">{c.final.h2}</h2>
+    <p>{c.final.p}</p>
+    <div class="hero-ctas">
+      <a class="btn btn-call" href={`tel:${site.phone.main}`}><Icon name="phone" /> {tr('cta.call')} {site.phone.mainDisplay}</a>
+      <a class="btn btn-wa" href={wa}><Icon name="whatsapp" /> {tr('cta.whatsapp')}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---------- hero ---------- */
+  .hero { position: relative; overflow: hidden; background: var(--kesari); color: #fff; padding-block: 36px 44px; }
+  .hero-grid { position: relative; display: grid; gap: 28px; align-items: center; }
+  .hero h1 { color: #fff; max-width: 17ch; animation: rise .5s var(--ease-out) both; } /* no fade: it is the LCP element */
+  .hero-sub { font-size: clamp(20px, 3.4vw, 24px); font-weight: 700; margin-top: 14px; }
+  /* bold ≥ 18.66px = large text, so white on --kesari (3.7:1) passes */
+  .hero-doc { font-size: 19px; font-weight: 700; margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+  .reg-chip { background: var(--haldi); color: var(--ink); border-radius: 8px; padding: 0 10px; font-size: 17px; }
+  .hero-ctas { display: grid; gap: 12px; margin-top: 24px; }
+  .hero-ctas .btn { min-height: 56px; font-size: 19px; }
+  .hero .btn-wa, .final .btn-wa { border-color: #fff; }
+  .hero-visual { display: none; }
+  .fade { animation: fade-up .5s var(--ease-out) both; animation-delay: calc(var(--d, 0) * 120ms); }
+  @keyframes rise { from { transform: translateY(12px); } to { transform: none; } }
+  @keyframes fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  .hero-leaves { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .hl { fill: #fff; opacity: .13; transform-box: fill-box; transform-origin: center; will-change: transform; animation: drift 14s ease-in-out infinite; }
+  .hl2 { animation-duration: 16s; animation-delay: -5s; }
+  .hl3 { animation-duration: 18s; animation-delay: -9s; }
+  @keyframes drift { 0%, 100% { transform: none; } 50% { transform: translate(12px, -18px) rotate(12deg); } }
+
+  /* ---------- stats ---------- */
+  .stats { border-bottom: 1px solid var(--line); }
+  .stats-grid { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding-block: 8px; }
+  .stats-grid li { padding: 18px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .stats-grid b { font-size: clamp(32px, 6vw, 42px); line-height: 1.1; color: var(--kesari-deep); }
+  .stats-grid span { font-size: 16px; color: var(--ink-soft); line-height: 1.4; }
+  .stats-grid .count { font-size: inherit; color: inherit; }
+  .star { color: var(--haldi); font-size: .8em; margin-left: 2px; -webkit-text-stroke: 1px #B8860B; }
+
+  /* ---------- shared section ---------- */
+  .section { padding-block: 56px; }
+  .tint { background: var(--tint); }
+  .section h2 { margin-bottom: 10px; }
+  .intro { max-width: 62ch; color: var(--ink-soft); margin-bottom: 26px; }
+  .more { margin-top: 26px; }
+
+  /* ---------- conditions ---------- */
+  .cond-grid { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cond-card {
+    position: relative; height: 100%; display: flex; flex-direction: column; gap: 2px;
+    padding: 16px 14px 18px; border: 2px solid var(--line); border-radius: 14px; background: #fff;
+    color: var(--ink); text-decoration: none; transition: transform .18s var(--ease-out), border-color .18s;
+  }
+  .cond-card::after {
+    content: ''; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 10px 24px rgba(120, 50, 10, .14); opacity: 0; transition: opacity .18s var(--ease-out);
+  }
+  @media (hover: hover) {
+    .cond-card:hover { transform: translateY(-3px); border-color: var(--kesari); color: var(--ink); }
+    .cond-card:hover::after { opacity: 1; }
+  }
+  .cond-card:active { transform: scale(.98); }
+  .cond-icon { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #EAF5E4; color: var(--leaf); margin-bottom: 8px; }
+  .cond-name { font-weight: 700; font-size: 21px; line-height: 1.3; }
+  .cond-en { font-size: 15px; color: var(--ink-soft); line-height: 1.3; }
+  .cond-covers { font-size: 15px; color: var(--ink-soft); line-height: 1.45; margin-top: 6px; }
+
+  /* ---------- doctor ---------- */
+  .doc-grid { display: grid; gap: 28px; align-items: center; }
+  .doc-grid p { margin-bottom: 14px; max-width: 60ch; }
+  .doc-days { font-weight: 700; color: var(--leaf); }
+  .doc-card { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 28px 20px; text-align: center; max-width: 360px; margin-inline: auto; }
+  .doc-card img { margin: 0 auto 12px; }
+  .doc-card p { margin: 0 auto; }
+  .dc-name { font-weight: 700; font-size: 22px; }
+  .dc-reg { display: inline-block; margin-top: 8px !important; background: var(--haldi); border-radius: 8px; padding: 0 10px; font-weight: 700; }
+  .doc-visual :global(.doc-photo) { border-radius: 18px; width: 100%; max-width: 360px; margin-inline: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+
+  /* ---------- steps ---------- */
+  .steps { list-style: none; padding: 0; display: grid; gap: 22px; margin-top: 18px; counter-reset: none; }
+  .steps li { display: grid; grid-template-columns: 56px 1fr; column-gap: 14px; align-items: start; }
+  .step-n { grid-row: span 2; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--haldi); color: var(--ink); font-weight: 700; font-size: 26px; }
+  .steps h3 { margin-top: 2px; }
+  .steps p { color: var(--ink-soft); }
+
+  /* ---------- branches ---------- */
+  .branch-grid { display: grid; gap: 16px; }
+
+  /* ---------- gallery ---------- */
+  .gal-grid { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .gal-grid :global(.gal-img) { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--tint); }
+
+  /* ---------- reviews ---------- */
+  .rating-panel { display: grid; gap: 18px; align-items: center; border: 2px solid var(--line); border-radius: 18px; padding: 26px 22px; }
+  .rp-score { display: flex; flex-direction: column; align-items: flex-start; }
+  .rp-score b { font-size: 64px; line-height: 1; color: var(--ink); }
+  .rp-stars { color: var(--haldi); font-size: 28px; letter-spacing: 2px; -webkit-text-stroke: 1px #B8860B; }
+  .rating-panel p { color: var(--ink-soft); margin-bottom: 16px; }
+
+  /* ---------- final CTA ---------- */
+  .final { background: var(--kesari); color: #fff; padding-block: 48px; margin-bottom: -64px; } /* sits flush on the footer */
+  .final h2 { color: #fff; }
+  .final p { font-weight: 700; font-size: 19px; margin-top: 6px; } /* large-text contrast on --kesari */
+
+  /* ---------- larger screens ---------- */
+  @media (min-width: 560px) {
+    .hero-ctas { display: flex; flex-wrap: wrap; }
+    .gal-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (min-width: 900px) {
+    .hero { padding-block: 64px 72px; }
+    .hero-grid { grid-template-columns: 1.3fr .7fr; }
+    .hero-visual { display: grid; justify-items: center; gap: 12px; text-align: center; }
+    .hero-visual img { width: 280px; height: 280px; filter: drop-shadow(0 18px 30px rgba(90, 30, 5, .25)); }
+    .hero-visual p { font-weight: 700; font-size: 22px; }
+    .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    .stats-grid li { padding: 26px 16px; border-left: 1px solid var(--line); }
+    .stats-grid li:first-child { border-left: 0; }
+    .section { padding-block: 72px; }
+    .cond-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .doc-grid { grid-template-columns: .8fr 1.2fr; gap: 56px; }
+    .steps { grid-template-columns: repeat(3, 1fr); }
+    .steps li { grid-template-columns: 1fr; }
+    .step-n { grid-row: auto; margin-bottom: 12px; }
+    .branch-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
+    .rating-panel { grid-template-columns: auto 1fr; gap: 40px; padding: 36px 40px; }
+  }
+</style>

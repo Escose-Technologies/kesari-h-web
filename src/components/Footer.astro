@@ -2,19 +2,13 @@
 import Icon from './Icon.astro';
 import { site, type Lang } from '../data/site';
 import { branches } from '../data/branches';
-import { t, prefix, formatTime } from '../i18n/ui';
+import { t, prefix, branchHours } from '../i18n/ui';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const tr = t(lang);
 const p = prefix(lang);
 
-const hoursText = (b: (typeof branches)[number]) => {
-  const { opens, closes } = b.hours;
-  if (opens && closes) return `${formatTime(opens, lang)} – ${formatTime(closes, lang)}`;
-  if (closes) return lang === 'hi' ? `${formatTime(closes, lang)} ${tr('footer.until')}` : `${tr('footer.until')} ${formatTime(closes, lang)}`;
-  return tr('footer.hoursTbc');
-};
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer">
@@ -37,7 +31,7 @@ const year = new Date().getFullYear();
       <section class="branch" aria-labelledby={`f-${b.id}`}>
         <h2 id={`f-${b.id}`}>{b.name[lang]}</h2>
         <p>{b.address[lang]}</p>
-        <p>{tr('footer.daily')}: {hoursText(b)}</p>
+        <p>{tr('footer.daily')}: {branchHours(b.hours, lang)}</p>
         <p class="links">
           <a href={`tel:${b.phone}`}><Icon name="phone" /> {b.phoneDisplay}</a>
           <a href={b.maps} target="_blank" rel="noopener"><Icon name="pin" /> {tr('cta.directionsFull')}</a>

@@ -1,9 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
-import HomeStub from '../../components/pages/HomeStub.astro';
+import HomePage from '../../components/pages/HomePage.astro';
+import { home } from '../../i18n/home';
 ---
-<Base lang="en"
-  title="Kesari Homoeopathic Hospital – Homeopathy Doctor in Chomu & Jaipur"
-  description="Kesari Homoeopathic Hospital in Chomu and Jaipur. Dr. Dinesh Shyoran (BHMS), 15+ years of experience. Call 99837 42000.">
-  <HomeStub lang="en" />
+<Base lang="en" title={home.en.title} description={home.en.description}>
+  <HomePage lang="en" />
 </Base>

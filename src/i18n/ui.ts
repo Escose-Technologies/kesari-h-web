@@ -84,3 +84,12 @@ export const formatTime = (hhmm: string, lang: Lang) => {
   const part = h < 12 ? 'सुबह' : h < 16 ? 'दोपहर' : h < 20 ? 'शाम' : 'रात';
   return `${part} ${h12}:${mm}`;
 };
+
+/** Human-readable opening hours for a branch, e.g. "शाम 7:00 तक" or "9:30 AM – 7:00 PM". */
+export const branchHours = (hours: { opens: string | null; closes: string | null }, lang: Lang) => {
+  const tr = t(lang);
+  const { opens, closes } = hours;
+  if (opens && closes) return `${formatTime(opens, lang)} – ${formatTime(closes, lang)}`;
+  if (closes) return lang === 'hi' ? `${formatTime(closes, lang)} ${tr('footer.until')}` : `${tr('footer.until')} ${formatTime(closes, lang)}`;
+  return tr('footer.hoursTbc');
+};
