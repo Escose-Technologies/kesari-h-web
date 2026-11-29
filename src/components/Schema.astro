@@ -1,0 +1,77 @@
+---
+// Site-wide JSON-LD: the organisation, both branches as MedicalClinic, and the doctor (PLAN.md §10).
+// Built from src/data so it always matches what the pages say. Opening hours are added only once known.
+import { site, type Lang } from '../data/site';
+import { branches } from '../data/branches';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const url = (path: string) => new URL(path, Astro.site).href;
+const home = url(lang === 'hi' ? '/' : '/en/');
+const orgId = url('/#org');
+const doctorId = url('/doctor/#person');
+
+const clinics = branches.map((b) => {
+  const hours = b.hours.opens && b.hours.closes
+    ? [{
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+        opens: b.hours.opens, closes: b.hours.closes,
+      }]
+    : undefined;
+  return {
+    '@type': 'MedicalClinic',
+    '@id': url(`/branches/${b.id}/#clinic`),
+    name: `${site.name.en} – ${b.postal.locality}`,
+    alternateName: `${site.name.hi} – ${b.name.hi}`,
+    url: url(`${lang === 'hi' ? '' : '/en'}/branches/${b.id}/`),
+    telephone: b.phone,
+    image: url('/icon-512.png'),
+    parentOrganization: { '@id': orgId },
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: b.postal.street,
+      addressLocality: b.postal.locality,
+      addressRegion: b.postal.region,
+      postalCode: b.postal.postalCode,
+      addressCountry: 'IN',
+    },
+    ...(b.geo ? { geo: { '@type': 'GeoCoordinates', latitude: b.geo.lat, longitude: b.geo.lng } } : {}),
+    hasMap: b.maps,
+    ...(hours ? { openingHoursSpecification: hours } : {}),
+  };
+});
+
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'MedicalOrganization',
+      '@id': orgId,
+      name: site.name.en,
+      alternateName: site.name.hi,
+      url: home,
+      logo: url('/icon-512.png'),
+      email: site.email,
+      telephone: site.phone.main,
+      sameAs: [site.social.instagram, site.social.facebook].filter(Boolean),
+      department: clinics.map((c) => ({ '@id': c['@id'] })),
+    },
+    ...clinics,
+    {
+      '@type': 'Person',
+      '@id': doctorId,
+      name: site.doctor.name.en,
+      alternateName: site.doctor.name.hi,
+      jobTitle: 'Homoeopathic Physician',
+      url: url(`${lang === 'hi' ? '' : '/en'}/doctor/`),
+      hasCredential: {
+        '@type': 'EducationalOccupationalCredential',
+        credentialCategory: 'degree',
+        name: site.doctor.qualifications,
+      },
+      worksFor: clinics.map((c) => ({ '@id': c['@id'] })),
+    },
+  ],
+};
+---
+<script type="application/ld+json" set:html={JSON.stringify(graph)} />
