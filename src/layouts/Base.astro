@@ -63,7 +63,7 @@ const abs = (path: string) => new URL(path, Astro.site).href;
 
   <Font cssVariable="--font-mukta" preload={[{ weight: 700 }]} />
 
-  <!-- Play the logo intro only on the first page of a visit -->
+  {/* Play the logo intro only on the first page of a visit */}
   <script is:inline>
     try { if (!sessionStorage.getItem('kLogo')) { document.documentElement.classList.add('intro'); sessionStorage.setItem('kLogo', '1'); } } catch (e) {}
   </script>
@@ -78,7 +78,7 @@ const abs = (path: string) => new URL(path, Astro.site).href;
   <Footer lang={lang} />
   <ActionBar lang={lang} phone={phone} waText={waText} />
 
-  <!-- Scroll reveal + counters (~0.6 KB). Content stays visible without JS or with reduced motion. -->
+  {/* Scroll reveal + counters (~0.6 KB). Content stays visible without JS or with reduced motion. */}
   <script is:inline>
     (function () {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;

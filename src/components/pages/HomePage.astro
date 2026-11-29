@@ -34,7 +34,7 @@ const gallery = Object.entries(galleryFiles)
   }));
 const fmt = (n: number) => n.toLocaleString('en-IN');
 ---
-<!-- 1 · Hero -->
+{/* 1 · Hero */}
 <section class="hero">
   <svg class="hero-leaves" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
     <path class="hl hl1" d="M40 60c40-40 110-30 130 10-40 30-100 40-130-10z" />
@@ -61,7 +61,7 @@ const fmt = (n: number) => n.toLocaleString('en-IN');
   </div>
 </section>
 
-<!-- 2 · Trust numbers -->
+{/* 2 · Trust numbers */}
 <section class="stats" aria-label={c.stats.label}>
   <ul class="wrap stats-grid">
     <li><b><span class="count" data-count={site.yearsExperience}>{site.yearsExperience}</span>+</b><span>{c.stats.years}</span></li>
@@ -71,7 +71,7 @@ const fmt = (n: number) => n.toLocaleString('en-IN');
   </ul>
 </section>
 
-<!-- 3 · Conditions -->
+{/* 3 · Conditions */}
 <section class="section" aria-labelledby="h-conditions">
   <div class="wrap">
     <h2 id="h-conditions">{c.conditions.h2}</h2>
@@ -83,7 +83,7 @@ const fmt = (n: number) => n.toLocaleString('en-IN');
   </div>
 </section>
 
-<!-- 4 · Doctor -->
+{/* 4 · Doctor */}
 <section class="section tint" aria-labelledby="h-doctor">
   <div class="wrap doc-grid">
     <div class="doc-visual" data-reveal>
@@ -108,7 +108,7 @@ const fmt = (n: number) => n.toLocaleString('en-IN');
   </div>
 </section>
 
-<!-- 5 · How it works (a real sequence, so numbered) -->
+{/* 5 · How it works (a real sequence, so numbered) */}
 <section class="section" aria-labelledby="h-steps">
   <div class="wrap">
     <h2 id="h-steps">{c.steps.h2}</h2>
@@ -124,7 +124,7 @@ const fmt = (n: number) => n.toLocaleString('en-IN');
   </div>
 </section>
 
-<!-- 6 · Branches -->
+{/* 6 · Branches */}
 <section class="section tint" aria-labelledby="h-branches">
   <div class="wrap">
     <h2 id="h-branches">{c.branches.h2}</h2>
@@ -135,7 +135,7 @@ const fmt = (n: number) => n.toLocaleString('en-IN');
   </div>
 </section>
 
-<!-- 7 · Gallery preview (only when real photos exist) -->
+{/* 7 · Gallery preview (only when real photos exist) */}
 {gallery.length > 0 && (
   <section class="section" aria-labelledby="h-gallery">
     <div class="wrap">
@@ -153,7 +153,7 @@ const fmt = (n: number) => n.toLocaleString('en-IN');
   </section>
 )}
 
-<!-- 8 · Reviews (real Google rating; quotes will be added only with patient consent) -->
+{/* 8 · Reviews (real Google rating; quotes will be added only with patient consent) */}
 <section class="section" aria-labelledby="h-reviews">
   <div class="wrap">
     <div class="rating-panel" data-reveal>
@@ -170,7 +170,7 @@ const fmt = (n: number) => n.toLocaleString('en-IN');
   </div>
 </section>
 
-<!-- 9 · Final call to action -->
+{/* 9 · Final call to action */}
 <section class="final" aria-labelledby="h-final">
   <div class="wrap">
     <h2 id="h-final">{c.final.h2}</h2>
