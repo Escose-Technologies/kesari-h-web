@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import DisclaimerPage from '../../components/pages/DisclaimerPage.astro';
+import { pages } from '../../i18n/pages';
+const c = pages.en.disclaimer;
+---
+<Base lang="en" title={c.metaTitle} description={c.description}>
+  <DisclaimerPage lang="en" />
+</Base>

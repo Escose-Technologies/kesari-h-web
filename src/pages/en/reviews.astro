@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import ReviewsPage from '../../components/pages/ReviewsPage.astro';
+import { pages } from '../../i18n/pages';
+const c = pages.en.reviews;
+---
+<Base lang="en" title={c.metaTitle} description={c.description}>
+  <ReviewsPage lang="en" />
+</Base>

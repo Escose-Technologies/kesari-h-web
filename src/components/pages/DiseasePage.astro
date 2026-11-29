@@ -1,0 +1,174 @@
+---
+// One disease page, rendered from src/content/diseases/<lang>/<slug>.md
+import type { CollectionEntry } from 'astro:content';
+import PageHeader from '../PageHeader.astro';
+import CtaBand from '../CtaBand.astro';
+import Icon from '../Icon.astro';
+import ConditionIcon from '../ConditionIcon.astro';
+import { conditions } from '../../data/conditions';
+import { site, whatsappLink, type Lang } from '../../data/site';
+import { branches } from '../../data/branches';
+import { t, prefix } from '../../i18n/ui';
+import { pages } from '../../i18n/pages';
+
+interface Props { lang: Lang; entry: CollectionEntry<'diseases'>; slug: string }
+const { lang, entry, slug } = Astro.props;
+const d = entry.data;
+const c = pages[lang].disease;
+const tr = t(lang);
+const p = prefix(lang);
+const cond = conditions.find((x) => x.slug === slug)!;
+const waText = c.wa(cond.name[lang]);
+const faqs = [...d.faqs, ...c.sharedFaqs];
+const others = conditions.filter((x) => x.slug !== slug);
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<PageHeader lang={lang} title={d.title} crumbs={[{ label: tr('nav.diseases'), href: `${p}/diseases/` }, { label: cond.name[lang] }]}>
+  <p class="summary">{d.summary}</p>
+  <div class="head-ctas">
+    <a class="btn btn-call" href={`tel:${site.phone.main}`}><Icon name="phone" /> {tr('cta.call')} {site.phone.mainDisplay}</a>
+    <a class="btn btn-wa" href={whatsappLink(waText)}><Icon name="whatsapp" /> {tr('cta.whatsapp')}</a>
+  </div>
+</PageHeader>
+
+<div class="wrap layout">
+  <article class="body">
+    <section aria-labelledby="h-sym">
+      <h2 id="h-sym">{c.symptoms}</h2>
+      <ul class="ticks">{d.symptoms.map((s) => <li>{s}</li>)}</ul>
+    </section>
+
+    <section aria-labelledby="h-app">
+      <h2 id="h-app">{c.approach}</h2>
+      <p>{d.approach}</p>
+    </section>
+
+    <section aria-labelledby="h-dur">
+      <h2 id="h-dur">{c.duration}</h2>
+      <p>{d.duration}</p>
+    </section>
+
+    <section aria-labelledby="h-diet">
+      <h2 id="h-diet">{c.diet}</h2>
+      <div class="diet">
+        <div class="diet-col do">
+          <h3>{c.do}</h3>
+          <ul>{d.diet.do.map((x) => <li>{x}</li>)}</ul>
+        </div>
+        <div class="diet-col avoid">
+          <h3>{c.avoid}</h3>
+          <ul>{d.diet.avoid.map((x) => <li>{x}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    {d.urgent.length > 0 && (
+      <section class="urgent" aria-labelledby="h-urg">
+        <h2 id="h-urg">{c.urgent}</h2>
+        <ul>{d.urgent.map((x) => <li>{x}</li>)}</ul>
+        <p class="urgent-note">{c.urgentNote} <a href="tel:108">108</a></p>
+      </section>
+    )}
+
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">{c.faqs}</h2>
+      <div class="faqs">
+        {faqs.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <p class="note">{c.note}</p>
+  </article>
+
+  <aside class="side">
+    <div class="side-card">
+      <h2>{c.askH}</h2>
+      <p>{c.askP}</p>
+      <a class="btn btn-call" href={`tel:${site.phone.main}`}><Icon name="phone" /> {site.phone.mainDisplay}</a>
+      <a class="btn btn-wa" href={whatsappLink(waText)}><Icon name="whatsapp" /> {tr('cta.whatsapp')}</a>
+      <ul class="side-branches">
+        {branches.map((b) => (
+          <li><a href={`${p}/branches/${b.id}/`}><Icon name="pin" /> {b.name[lang]}</a></li>
+        ))}
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<section class="wrap others" aria-labelledby="h-others">
+  <h2 id="h-others">{c.others}</h2>
+  <ul>
+    {others.map((o) => (
+      <li><a href={`${p}/diseases/${o.slug}/`}><ConditionIcon name={o.icon} /> {o.name[lang]}</a></li>
+    ))}
+  </ul>
+</section>
+
+<CtaBand lang={lang} title={pages[lang].cta.h2} text={pages[lang].cta.p} waText={waText} />
+<script type="application/ld+json" set:html={JSON.stringify(faqLd)} />
+
+<style>
+  .summary { font-size: 19px; margin-top: 12px; max-width: 62ch; }
+  .head-ctas { display: grid; gap: 10px; margin-top: 20px; }
+  .layout { display: grid; gap: 32px; padding-block: 36px 0; }
+  .body { display: grid; gap: 34px; min-width: 0; }
+  .body h2 { font-size: clamp(23px, 4vw, 30px); margin-bottom: 10px; }
+  .body p { max-width: 66ch; }
+  .ticks { list-style: none; padding: 0; display: grid; gap: 10px; }
+  .ticks li { position: relative; padding-left: 34px; }
+  .ticks li::before {
+    content: ''; position: absolute; left: 0; top: .35em; width: 22px; height: 22px; border-radius: 50%;
+    background: #EAF5E4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23178550' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center / 14px no-repeat;
+  }
+  .diet { display: grid; gap: 14px; }
+  .diet-col { border-radius: 14px; padding: 18px; border: 2px solid var(--line); }
+  .diet-col h3 { font-size: 20px; margin-bottom: 8px; }
+  .diet-col ul { padding-left: 1.2em; display: grid; gap: 6px; }
+  .do { background: #F3FAEF; border-color: #CFE8C3; }
+  .do h3 { color: var(--leaf-deep); }
+  .avoid { background: #FFF6F0; border-color: #F4D3C1; }
+  .avoid h3 { color: var(--kesari-deep); }
+  .urgent { border: 3px solid #B42318; background: #FEF3F2; border-radius: 14px; padding: 20px; }
+  .urgent h2 { color: #8F1D13; }
+  .urgent ul { padding-left: 1.2em; display: grid; gap: 6px; }
+  .urgent-note { margin-top: 12px; font-weight: 700; }
+  .urgent-note a { color: #8F1D13; }
+  .faqs { display: grid; gap: 10px; }
+  details { border: 2px solid var(--line); border-radius: 12px; background: #fff; }
+  summary { cursor: pointer; padding: 14px 16px; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 12px; min-height: 52px; align-items: center; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font-size: 26px; line-height: 1; color: var(--kesari-deep); flex: none; transition: transform .2s var(--ease-out); }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { padding: 0 16px 16px; }
+  .note { font-size: 16px; color: var(--ink-soft); border-left: 4px solid var(--haldi); padding-left: 12px; }
+  .side-card { border: 2px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 10px; background: #fff; }
+  .side-card h2 { font-size: 22px; }
+  .side-card p { color: var(--ink-soft); }
+  .side-branches { list-style: none; padding: 0; margin-top: 4px; display: grid; gap: 2px; }
+  .side-branches a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; }
+  .side-branches :global(svg) { width: 20px; height: 20px; }
+  .others { padding-top: 48px; }
+  .others h2 { font-size: clamp(22px, 4vw, 28px); margin-bottom: 12px; }
+  .others ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .others a {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px;
+    border: 2px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 700;
+  }
+  .others a:hover { border-color: var(--kesari); color: var(--ink); }
+  .others :global(svg) { width: 22px; height: 22px; color: var(--leaf); }
+  @media (min-width: 560px) { .head-ctas { display: flex; flex-wrap: wrap; } .diet { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 960px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; padding-top: 48px; }
+    .side-card { position: sticky; top: 24px; }
+  }
+</style>

@@ -12,6 +12,8 @@ export type Branch = {
   hours: { opens: string | null; closes: string | null };
   /** Days the doctor is available. */
   doctorDays: 'all' | Array<'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'>;
+  /** Where patients can read/write reviews for this branch. */
+  reviews: { source: string; url: string };
 };
 
 export const branches: Branch[] = [
@@ -34,6 +36,7 @@ export const branches: Branch[] = [
     geo: { lat: 27.1465277, lng: 75.7288417 },
     hours: { opens: null, closes: '19:00' }, // TODO: confirm opening time
     doctorDays: 'all',
+    reviews: { source: 'Google', url: 'https://maps.app.goo.gl/VjijaryoKfrB4hH48' },
   },
   {
     id: 'jaipur',
@@ -54,5 +57,7 @@ export const branches: Branch[] = [
     maps: 'https://www.google.com/maps/search/?api=1&query=Kesari+Homoeopathic+Vinayak+Complex+Jagatpura+Jaipur',
     hours: { opens: null, closes: null }, // TODO: confirm timings
     doctorDays: 'all',
+    // TODO: switch to the branch's Google profile once it exists
+    reviews: { source: 'Justdial', url: 'https://www.justdial.com/Jaipur/Kesari-Homoeopathic-Clinic-Near-7-Number-Bus-Stand-Pratap-Nagar/0141PX141-X141-200919200018-I2B8_BZDET' },
   },
 ];

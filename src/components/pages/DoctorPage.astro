@@ -1,0 +1,107 @@
+---
+import { Picture } from 'astro:assets';
+import PageHeader from '../PageHeader.astro';
+import CtaBand from '../CtaBand.astro';
+import BranchCard from '../BranchCard.astro';
+import { site, type Lang } from '../../data/site';
+import { branches } from '../../data/branches';
+import { t, prefix } from '../../i18n/ui';
+import { pages } from '../../i18n/pages';
+import { home } from '../../i18n/home';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = pages[lang].doctor;
+const tr = t(lang);
+const p = prefix(lang);
+
+const photo = Object.values(
+  import.meta.glob<{ default: ImageMetadata }>('../../assets/doctor/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', { eager: true }),
+)[0]?.default;
+const certs = Object.values(
+  import.meta.glob<{ default: ImageMetadata }>('../../assets/gallery/certificates/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', { eager: true }),
+).map((m) => m.default).slice(0, 4);
+---
+<PageHeader lang={lang} title={c.h1} lead={c.lead} crumbs={[{ label: tr('nav.doctor') }]} />
+
+<div class="wrap top">
+  <div class="visual">
+    {photo ? (
+      <Picture src={photo} formats={['avif', 'webp']} widths={[360, 720]} sizes="(min-width: 900px) 380px, 90vw"
+        alt={site.doctor.name[lang]} class="photo" loading="eager" />
+    ) : (
+      <div class="badge-card"><img src="/logo-badge.svg" width="160" height="160" alt="" /></div>
+    )}
+    <dl class="creds" aria-label={c.credH}>
+      {c.cred.map((x) => (<div><dt>{x.k}</dt><dd>{x.v}</dd></div>))}
+    </dl>
+  </div>
+
+  <div class="text">
+    <section aria-labelledby="h-intro">
+      <h2 id="h-intro">{c.introH}</h2>
+      {c.intro.map((para) => <p>{para}</p>)}
+    </section>
+
+    <section aria-labelledby="h-approach">
+      <h2 id="h-approach">{c.approachH}</h2>
+      <ul class="approach">
+        {c.approach.map((a, i) => (
+          <li data-reveal style={`--i:${i}`}><h3>{a.t}</h3><p>{a.d}</p></li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</div>
+
+<section class="wrap avail" aria-labelledby="h-avail">
+  <h2 id="h-avail">{c.availH}</h2>
+  <p class="avail-p">{c.avail}</p>
+  <div class="branch-grid">
+    {branches.map((b, i) => <BranchCard branch={b} lang={lang} labels={home[lang].branches} i={i} />)}
+  </div>
+</section>
+
+{certs.length > 0 && (
+  <section class="wrap certs" aria-labelledby="h-certs">
+    <h2 id="h-certs">{c.certsH}</h2>
+    <ul>
+      {certs.map((img) => (
+        <li><a href={`${p}/gallery/#certificates`}>
+          <Picture src={img} formats={['avif', 'webp']} widths={[240, 480]} sizes="240px" alt={c.certsH} loading="lazy" class="cert" />
+        </a></li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<CtaBand lang={lang} title={pages[lang].cta.h2} text={pages[lang].cta.p} />
+
+<style>
+  .top { display: grid; gap: 32px; padding-block: 36px 0; }
+  .visual { display: grid; gap: 16px; align-content: start; }
+  .visual :global(.photo) { width: 100%; max-width: 380px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 18px; }
+  .badge-card { background: var(--tint); border-radius: 18px; padding: 32px; display: grid; place-items: center; max-width: 380px; }
+  .creds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 380px; }
+  .creds div { border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+  .creds dt { font-size: 15px; color: var(--ink-soft); }
+  .creds dd { margin: 0; font-weight: 700; font-size: 22px; color: var(--kesari-deep); }
+  .text { display: grid; gap: 32px; }
+  .text h2, .avail h2, .certs h2 { font-size: clamp(23px, 4vw, 30px); margin-bottom: 10px; }
+  .text p { max-width: 64ch; margin-bottom: 10px; }
+  .approach { list-style: none; padding: 0; display: grid; gap: 14px; }
+  .approach li { border-left: 4px solid var(--leaf); padding: 4px 0 4px 16px; }
+  .approach h3 { font-size: 20px; }
+  .approach p { color: var(--ink-soft); margin: 2px 0 0; }
+  .avail { padding-top: 48px; }
+  .avail-p { max-width: 64ch; margin-bottom: 20px; }
+  .branch-grid { display: grid; gap: 16px; }
+  .certs { padding-top: 48px; }
+  .certs ul { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .certs :global(.cert) { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; border: 2px solid var(--line); }
+  @media (min-width: 900px) {
+    .top { grid-template-columns: 380px minmax(0, 1fr); gap: 56px; padding-top: 48px; }
+    .branch-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
+    .certs ul { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>

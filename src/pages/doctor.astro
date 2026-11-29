@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import DoctorPage from '../components/pages/DoctorPage.astro';
+import { pages } from '../i18n/pages';
+const c = pages.hi.doctor;
+---
+<Base lang="hi" title={c.metaTitle} description={c.description}>
+  <DoctorPage lang="hi" />
+</Base>

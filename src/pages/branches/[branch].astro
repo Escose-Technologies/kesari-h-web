@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import BranchPage from '../../components/pages/BranchPage.astro';
+import { branches } from '../../data/branches';
+import { pages } from '../../i18n/pages';
+export function getStaticPaths() {
+  return branches.map((b) => ({ params: { branch: b.id }, props: { branch: b } }));
+}
+const { branch } = Astro.props;
+const c = pages.hi.branch[branch.id];
+---
+<Base lang="hi" title={c.metaTitle} description={c.description} phone={branch.phone}>
+  <BranchPage lang="hi" branch={branch} />
+</Base>

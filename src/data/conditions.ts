@@ -36,3 +36,13 @@ export const conditions: Condition[] = [
     name: { hi: 'जोड़ों का दर्द', en: 'Joint pain' },
     covers: { hi: 'गठिया, यूरिक एसिड, कमर व गर्दन दर्द', en: 'Arthritis, gout, back and neck pain' } },
 ];
+
+/** Listed on the Diseases page without their own page (yet). */
+export const alsoTreated: Array<{ hi: string; en: string }> = [
+  { hi: 'बच्चों के रोग: टॉन्सिल, बार-बार सर्दी-खाँसी, कमज़ोर रोग-प्रतिरोधक क्षमता', en: "Children's health: tonsils, frequent colds and coughs, low immunity" },
+  { hi: 'माइग्रेन और बार-बार सिरदर्द', en: 'Migraine and frequent headaches' },
+  { hi: 'थायरॉइड', en: 'Thyroid' },
+  { hi: 'मधुमेह और बीपी में सहायक उपचार (चल रही दवाइयों के साथ)', en: 'Supportive care in diabetes and BP (alongside current medicines)' },
+  { hi: 'तनाव, घबराहट और नींद न आना', en: 'Stress, anxiety and sleeplessness' },
+  { hi: 'दूसरी पुरानी बीमारियाँ', en: 'Other long-standing illnesses' },
+];

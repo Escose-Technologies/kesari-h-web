@@ -1,0 +1,43 @@
+---
+import PageHeader from '../PageHeader.astro';
+import ConditionCard from '../ConditionCard.astro';
+import CtaBand from '../CtaBand.astro';
+import { conditions, alsoTreated } from '../../data/conditions';
+import type { Lang } from '../../data/site';
+import { pages } from '../../i18n/pages';
+import { t } from '../../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = pages[lang].diseases;
+---
+<PageHeader lang={lang} title={c.h1} lead={c.lead} crumbs={[{ label: t(lang)('nav.diseases') }]} />
+
+<section class="wrap list">
+  <ul class="cond-grid">
+    {conditions.map((cd, i) => <ConditionCard condition={cd} lang={lang} i={i} cta={c.readMore} />)}
+  </ul>
+
+  <div class="also" data-reveal>
+    <h2>{c.alsoH}</h2>
+    <ul>
+      {alsoTreated.map((a) => <li>{a[lang]}</li>)}
+    </ul>
+    <p>{c.alsoP}</p>
+  </div>
+</section>
+
+<CtaBand lang={lang} title={pages[lang].cta.h2} text={pages[lang].cta.p} />
+
+<style>
+  .list { padding-block: 36px 0; }
+  .cond-grid { padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .also { margin-top: 40px; border: 2px solid var(--line); border-radius: 16px; padding: 22px 20px; }
+  .also h2 { font-size: clamp(22px, 4vw, 28px); margin-bottom: 10px; }
+  .also ul { padding-left: 1.2em; display: grid; gap: 6px; }
+  .also li::marker { color: var(--leaf); }
+  .also p { margin-top: 14px; color: var(--ink-soft); }
+  @media (min-width: 900px) {
+    .list { padding-top: 48px; }
+    .cond-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  }
+</style>

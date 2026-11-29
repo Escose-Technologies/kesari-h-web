@@ -1,0 +1,72 @@
+---
+// Single-branch landing page (/branches/chomu/, /branches/jaipur/) — local SEO + directions.
+import PageHeader from '../PageHeader.astro';
+import CtaBand from '../CtaBand.astro';
+import Icon from '../Icon.astro';
+import ConditionIcon from '../ConditionIcon.astro';
+import { site, whatsappLink, type Lang } from '../../data/site';
+import { branches, type Branch } from '../../data/branches';
+import { conditions } from '../../data/conditions';
+import { t, prefix, branchHours } from '../../i18n/ui';
+import { pages } from '../../i18n/pages';
+
+interface Props { lang: Lang; branch: Branch }
+const { lang, branch: b } = Astro.props;
+const c = pages[lang].branch;
+const bc = c[b.id];
+const tr = t(lang);
+const p = prefix(lang);
+const other = branches.find((x) => x.id !== b.id)!;
+const days = lang === 'hi' ? 'सोमवार – रविवार' : 'Monday – Sunday';
+---
+<PageHeader lang={lang} title={bc.h1} lead={bc.lead}
+  crumbs={[{ label: tr('nav.branches'), href: `${p}/branches/` }, { label: b.name[lang] }]}>
+  <div class="head-ctas">
+    <a class="btn btn-call" href={`tel:${b.phone}`}><Icon name="phone" /> {tr('cta.call')} {b.phoneDisplay}</a>
+    <a class="btn btn-primary" href={b.maps} target="_blank" rel="noopener"><Icon name="pin" /> {tr('cta.directionsFull')}</a>
+  </div>
+</PageHeader>
+
+<div class="wrap info">
+  <dl class="facts">
+    <div><dt>{c.addressH}</dt><dd>{b.address[lang]}</dd></div>
+    <div><dt>{c.hoursH}</dt><dd>{days}, {branchHours(b.hours, lang)}</dd></div>
+    <div><dt>{c.phoneH}</dt><dd><a href={`tel:${b.phone}`}>{b.phoneDisplay}</a> · <a href={whatsappLink(tr('wa.message'))}>WhatsApp</a></dd></div>
+    <div><dt>{c.howH}</dt><dd>{bc.how}</dd></div>
+  </dl>
+
+  <section aria-labelledby="h-treat">
+    <h2 id="h-treat">{c.treatH}</h2>
+    <ul class="treat">
+      {conditions.map((cd) => (
+        <li><a href={`${p}/diseases/${cd.slug}/`}><ConditionIcon name={cd.icon} /> {cd.name[lang]}</a></li>
+      ))}
+    </ul>
+  </section>
+
+  <p class="other">
+    {c.otherBranch}: <a href={`${p}/branches/${other.id}/`}>{other.name[lang]}</a> — {other.address[lang]}
+  </p>
+</div>
+
+<CtaBand lang={lang} title={pages[lang].cta.h2} text={pages[lang].cta.p} phone={b.phone} phoneDisplay={b.phoneDisplay} />
+
+<style>
+  .head-ctas { display: grid; gap: 10px; margin-top: 20px; }
+  .info { display: grid; gap: 40px; padding-top: 36px; }
+  .facts { display: grid; gap: 0; border: 2px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .facts div { padding: 16px 18px; border-bottom: 1px solid var(--line); }
+  .facts div:last-child { border-bottom: 0; }
+  .facts dt { font-weight: 700; color: var(--kesari-deep); font-size: 16px; }
+  .facts dd { margin: 2px 0 0; }
+  .facts a { font-weight: 700; }
+  .info h2 { font-size: clamp(23px, 4vw, 30px); margin-bottom: 12px; }
+  .treat { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .treat a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; border: 2px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 700; }
+  .treat a:hover { border-color: var(--kesari); color: var(--ink); }
+  .treat :global(svg) { width: 22px; height: 22px; color: var(--leaf); }
+  .other { color: var(--ink-soft); }
+  .other a { font-weight: 700; }
+  @media (min-width: 560px) { .head-ctas { display: flex; flex-wrap: wrap; } }
+  @media (min-width: 900px) { .info { grid-template-columns: 1fr 1fr; align-items: start; } .other { grid-column: 1 / -1; } }
+</style>

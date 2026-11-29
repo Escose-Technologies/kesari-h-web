@@ -55,7 +55,7 @@ export const ui = {
     'footer.reg': 'Reg. No.',
     'footer.hours': 'Hours',
     'footer.daily': 'Monday – Sunday',
-    'footer.hoursTbc': 'Timings to be confirmed',
+    'footer.hoursTbc': 'timings to be confirmed',
     'footer.until': 'until',
     'footer.disclaimer': 'Information on this website is for education only. Please consult a doctor before starting any treatment.',
     'footer.legal': 'Disclaimer & privacy',

@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import GalleryPage from '../components/pages/GalleryPage.astro';
+import { pages } from '../i18n/pages';
+const c = pages.hi.gallery;
+---
+<Base lang="hi" title={c.metaTitle} description={c.description}>
+  <GalleryPage lang="hi" />
+</Base>

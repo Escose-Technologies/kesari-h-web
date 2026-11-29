@@ -1,0 +1,9 @@
+---
+import Base from '../../../layouts/Base.astro';
+import BranchesPage from '../../../components/pages/BranchesPage.astro';
+import { pages } from '../../../i18n/pages';
+const c = pages.en.branches;
+---
+<Base lang="en" title={c.metaTitle} description={c.description}>
+  <BranchesPage lang="en" />
+</Base>

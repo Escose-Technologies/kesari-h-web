@@ -1,0 +1,70 @@
+---
+import PageHeader from '../PageHeader.astro';
+import CtaBand from '../CtaBand.astro';
+import BranchCard from '../BranchCard.astro';
+import type { Lang } from '../../data/site';
+import { branches } from '../../data/branches';
+import { t, prefix } from '../../i18n/ui';
+import { pages } from '../../i18n/pages';
+import { home } from '../../i18n/home';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = pages[lang].branches;
+const tr = t(lang);
+const p = prefix(lang);
+const dayKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
+const isOn = (b: (typeof branches)[number], d: (typeof dayKeys)[number]) => b.doctorDays === 'all' || b.doctorDays.includes(d);
+---
+<PageHeader lang={lang} title={c.h1} lead={c.lead} crumbs={[{ label: tr('nav.branches') }]} />
+
+<section class="wrap cards">
+  <div class="branch-grid">
+    {branches.map((b, i) => (
+      <div class="card-wrap">
+        <BranchCard branch={b} lang={lang} labels={home[lang].branches} headingLevel="h2" i={i} />
+        <a class="details" href={`${p}/branches/${b.id}/`}>{c.details} <span aria-hidden="true">›</span></a>
+      </div>
+    ))}
+  </div>
+</section>
+
+<section class="wrap schedule" aria-labelledby="h-sched">
+  <h2 id="h-sched">{c.scheduleH}</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">{c.day}</th>{branches.map((b) => <th scope="col">{b.name[lang]}</th>)}</tr>
+      </thead>
+      <tbody>
+        {dayKeys.map((d, i) => (
+          <tr>
+            <th scope="row">{c.days[i]}</th>
+            {branches.map((b) => <td class={isOn(b, d) ? 'on' : 'off'}>{isOn(b, d) ? `✓ ${c.available}` : c.notAvailable}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="call-first">{c.callFirst}</p>
+</section>
+
+<CtaBand lang={lang} title={pages[lang].cta.h2} text={pages[lang].cta.p} />
+
+<style>
+  .cards { padding-top: 36px; }
+  .branch-grid { display: grid; gap: 24px; }
+  .card-wrap { display: grid; gap: 6px; }
+  .details { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; }
+  .schedule { padding-top: 48px; }
+  .schedule h2 { font-size: clamp(23px, 4vw, 30px); margin-bottom: 12px; }
+  .table-wrap { overflow-x: auto; border: 2px solid var(--line); border-radius: 14px; }
+  table { width: 100%; border-collapse: collapse; min-width: 320px; }
+  th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); }
+  thead th { background: var(--tint); font-size: 17px; }
+  tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+  td.on { color: var(--leaf); font-weight: 700; }
+  td.off { color: var(--ink-soft); }
+  .call-first { margin-top: 12px; color: var(--ink-soft); }
+  @media (min-width: 900px) { .cards { padding-top: 48px; } .branch-grid { grid-template-columns: 1fr 1fr; } }
+</style>

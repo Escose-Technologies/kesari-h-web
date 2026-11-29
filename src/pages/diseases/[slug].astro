@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import DiseasePage from '../../components/pages/DiseasePage.astro';
+import { conditions } from '../../data/conditions';
+import { pages } from '../../i18n/pages';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('diseases', (e) => e.id.startsWith('hi/'));
+  return entries.map((entry) => ({ params: { slug: entry.id.slice(3) }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { slug } = Astro.params;
+const cond = conditions.find((c) => c.slug === slug)!;
+---
+<Base lang="hi" title={entry.data.metaTitle} description={entry.data.description} waText={pages.hi.disease.wa(cond.name.hi)}>
+  <DiseasePage lang="hi" entry={entry} slug={slug} />
+</Base>

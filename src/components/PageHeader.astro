@@ -1,0 +1,55 @@
+---
+// Inner-page header: breadcrumb trail + H1 + lead. Also emits BreadcrumbList JSON-LD.
+import type { Lang } from '../data/site';
+import { prefix } from '../i18n/ui';
+import { pages } from '../i18n/pages';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  lead?: string;
+  /** Trail after "Home". The last item is the current page (no href needed). */
+  crumbs: Array<{ label: string; href?: string }>;
+}
+const { lang, title, lead, crumbs } = Astro.props;
+const p = prefix(lang);
+const trail = [{ label: pages[lang].crumbs.home, href: `${p}/` }, ...crumbs];
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: c.label,
+    item: new URL(c.href ?? Astro.url.pathname, Astro.site).href,
+  })),
+};
+---
+<section class="page-header">
+  <div class="wrap">
+    <nav aria-label={lang === 'hi' ? 'आप यहाँ हैं' : 'Breadcrumb'}>
+      <ol class="crumbs">
+        {trail.map((c, i) => (
+          <li>
+            {i < trail.length - 1 && c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <h1>{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+    <slot />
+  </div>
+</section>
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+<style>
+  .page-header { background: var(--tint); border-bottom: 1px solid var(--line); padding-block: 20px 32px; }
+  .crumbs { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 0; font-size: 16px; margin-bottom: 10px; }
+  .crumbs li { display: inline-flex; align-items: center; }
+  .crumbs li + li::before { content: '›'; margin: 0 8px; color: var(--ink-soft); }
+  .crumbs a { color: var(--kesari-deep); font-weight: 700; display: inline-flex; min-height: 44px; align-items: center; }
+  .crumbs span { color: var(--ink-soft); }
+  .page-header h1 { max-width: 22ch; }
+  .lead { font-size: 20px; color: var(--ink-soft); margin-top: 8px; max-width: 60ch; }
+</style>

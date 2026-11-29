@@ -1,0 +1,150 @@
+---
+// Gallery built from src/assets/gallery/<category>/*. Add photos to a folder and rebuild — no code needed.
+// File names set the order and caption: "03-free-camp-samod.jpg" → "free camp samod", third.
+import { Picture, getImage } from 'astro:assets';
+import PageHeader from '../PageHeader.astro';
+import CtaBand from '../CtaBand.astro';
+import { site, type Lang } from '../../data/site';
+import { t } from '../../i18n/ui';
+import { pages } from '../../i18n/pages';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = pages[lang].gallery;
+const tr = t(lang);
+
+type Cat = keyof typeof c.categories;
+const order = Object.keys(c.categories) as Cat[];
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/gallery/*/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', { eager: true });
+
+const all = await Promise.all(
+  Object.entries(files)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(async ([path, m]) => {
+      const [, cat, name] = path.match(/gallery\/([^/]+)\/([^/]+)\.\w+$/) ?? [];
+      const full = await getImage({ src: m.default, width: Math.min(1600, m.default.width), format: 'webp' });
+      const caption = name.replace(/^\d+[-_ ]?/, '').replace(/[-_]+/g, ' ').trim();
+      return { cat: cat as Cat, img: m.default, full: full.src, caption };
+    }),
+);
+const groups = order.map((cat) => ({ cat, label: c.categories[cat], items: all.filter((x) => x.cat === cat) })).filter((g) => g.items.length);
+---
+<PageHeader lang={lang} title={c.h1} lead={c.lead} crumbs={[{ label: tr('nav.gallery') }]} />
+
+{groups.length === 0 ? (
+  <section class="wrap empty">
+    <img src="/logo-badge.svg" width="120" height="120" alt="" />
+    <p>{c.empty}</p>
+    <p class="social">
+      <a class="btn btn-outline" href={site.social.instagram} target="_blank" rel="noopener">Instagram</a>
+      <a class="btn btn-outline" href={site.social.facebook} target="_blank" rel="noopener">Facebook</a>
+    </p>
+  </section>
+) : (
+  <div class="wrap gallery">
+    {groups.length > 1 && (
+      <nav class="chips" aria-label={c.h1}>
+        {groups.map((g) => <a href={`#${g.cat}`}>{g.label} <span>({g.items.length})</span></a>)}
+      </nav>
+    )}
+    {groups.map((g) => (
+      <section id={g.cat} class="group" aria-labelledby={`h-${g.cat}`}>
+        <h2 id={`h-${g.cat}`}>{g.label}</h2>
+        <ul class="grid">
+          {g.items.map((it) => (
+            <li>
+              <a href={it.full} class="thumb" data-lb data-caption={it.caption}>
+                <Picture src={it.img} formats={['avif', 'webp']} widths={[240, 480]} sizes="(min-width: 900px) 270px, 50vw"
+                  alt={it.caption} loading="lazy" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+)}
+
+<dialog class="lb" aria-label={c.h1}>
+  <figure>
+    <img alt="" />
+    <figcaption></figcaption>
+  </figure>
+  <button class="lb-btn lb-close" type="button" aria-label={c.close}>✕</button>
+  <button class="lb-btn lb-prev" type="button" aria-label={c.prev}>‹</button>
+  <button class="lb-btn lb-next" type="button" aria-label={c.next}>›</button>
+</dialog>
+
+<CtaBand lang={lang} title={pages[lang].cta.h2} text={pages[lang].cta.p} />
+
+<script is:inline>
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('[data-lb]'));
+    var dlg = document.querySelector('dialog.lb');
+    if (!links.length || !dlg || !dlg.showModal) return;
+    var img = dlg.querySelector('img'), cap = dlg.querySelector('figcaption'), i = 0;
+    function show(n) {
+      i = (n + links.length) % links.length;
+      img.src = links[i].getAttribute('href');
+      img.alt = links[i].dataset.caption || '';
+      cap.textContent = links[i].dataset.caption || '';
+    }
+    links.forEach(function (a, n) {
+      a.addEventListener('click', function (e) { e.preventDefault(); show(n); dlg.showModal(); });
+    });
+    dlg.querySelector('.lb-close').addEventListener('click', function () { dlg.close(); });
+    dlg.querySelector('.lb-prev').addEventListener('click', function () { show(i - 1); });
+    dlg.querySelector('.lb-next').addEventListener('click', function () { show(i + 1); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });   // tap the backdrop
+    dlg.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') show(i - 1);
+      if (e.key === 'ArrowRight') show(i + 1);
+    });
+    var x0 = null;                                                                       // swipe
+    dlg.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    dlg.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) show(dx < 0 ? i + 1 : i - 1);
+    });
+    // Thumbnails fade in as they load
+    document.querySelectorAll('.thumb img').forEach(function (im) {
+      if (im.complete) return;
+      im.style.opacity = 0;
+      im.addEventListener('load', function () { im.style.opacity = 1; });
+    });
+  })();
+</script>
+
+<style>
+  .empty { padding-block: 48px 0; display: grid; justify-items: start; gap: 16px; }
+  .empty p { max-width: 56ch; }
+  .social { display: flex; flex-wrap: wrap; gap: 10px; }
+  .gallery { padding-top: 28px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .chips a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 14px; border: 2px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 700; }
+  .chips a:hover { border-color: var(--kesari); color: var(--ink); }
+  .chips span { color: var(--ink-soft); font-weight: 400; }
+  .group { padding-top: 28px; scroll-margin-top: 12px; }
+  .group h2 { font-size: clamp(22px, 4vw, 28px); margin-bottom: 12px; }
+  .grid { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .thumb { display: block; border-radius: 10px; overflow: hidden; background: var(--tint); }
+  .thumb :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; transition: opacity .3s var(--ease-out), transform .2s var(--ease-out); }
+  @media (hover: hover) { .thumb:hover :global(img) { transform: scale(1.03); } }
+
+  .lb { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100dvh; width: 100vw; height: 100dvh;
+    opacity: 0; transform: scale(.96);
+    transition: opacity .2s var(--ease-out), transform .2s var(--ease-out), overlay .2s allow-discrete, display .2s allow-discrete; }
+  .lb[open] { opacity: 1; transform: none; display: grid; place-items: center; }
+  @starting-style { .lb[open] { opacity: 0; transform: scale(.96); } }
+  .lb::backdrop { background: rgba(20, 14, 10, .95); }
+  .lb figure { display: grid; gap: 10px; justify-items: center; padding: 64px 12px 24px; }
+  .lb img { max-width: 100%; max-height: calc(100dvh - 140px); width: auto; height: auto; border-radius: 8px; }
+  .lb figcaption { color: #fff; font-size: 17px; text-align: center; }
+  .lb-btn { position: fixed; width: 52px; height: 52px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--ink); font-size: 30px; line-height: 1; display: grid; place-items: center; }
+  .lb-close { top: 12px; right: 12px; font-size: 22px; }
+  .lb-prev { left: 10px; top: 50%; transform: translateY(-50%); }
+  .lb-next { right: 10px; top: 50%; transform: translateY(-50%); }
+  @media (min-width: 700px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 10px; } }
+  @media (min-width: 1000px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+</style>
