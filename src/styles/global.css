@@ -7,8 +7,10 @@
   /* Brand (see PLAN.md §1) */
   --kesari: #E4572E;        /* big areas, large text only (white on it = 3.7:1) */
   --kesari-deep: #C2410C;   /* buttons & small text on colour (white = 5.2:1) */
-  --leaf: #0F7A4A;          /* logo green from the flex board (white = 5.4:1) */
-  --leaf-deep: #0B5E39;     /* green text, pressed states */
+  --logo-green: #51A51C;    /* logo only (decorative; too light for text) */
+  --logo-text: #178550;     /* logo wordmark green */
+  --leaf: #178550;          /* UI green: WhatsApp button, green text (white = 4.6:1) */
+  --leaf-deep: #0B5E39;     /* hover / pressed */
   --haldi: #F5C518;         /* phone number / key info, always with dark text */
   --ink: #2A211C;
   --ink-soft: #5E5148;
@@ -82,22 +84,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn-outline { background: #fff; color: var(--kesari-deep); border-color: var(--kesari-deep); }
 .btn-outline:hover { color: #A8380A; border-color: #A8380A; }
 
-/* ---------- logo (flex-board mark) ---------- */
-.k-fill { fill: var(--leaf); }
-.k-rib { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
-.k-ol { display: none; fill: #fff; stroke: #fff; stroke-width: 3.4; stroke-linejoin: round; }
-.logo--on-colour .k-ol { display: inline; }
-.leaf-grow, .leaf-sway { transform-box: view-box; transform-origin: 46px 25px; }
-.k-letter { transform-box: fill-box; transform-origin: center; }
+/* ---------- logo (traced from the clinic's artwork) ---------- */
+.k-sw, .k-leaf, .k-letter { fill: var(--logo-green); }
+.k-text { fill: var(--logo-text); }
+.leaf-grow, .leaf-sway { transform-box: view-box; transform-origin: 160px 112px; } /* the leaf's base */
+.k-letter, .k-text { transform-box: fill-box; transform-origin: center; }
 
-/* Intro: swoosh sweeps round → leaf grows → vein draws → K appears. 1.4s, first page of a visit only. */
-.intro .sw-mask { stroke-dasharray: 200; stroke-dashoffset: 200; animation: k-draw .7s var(--ease-draw) forwards; }
+/* Intro: ring sweeps round → leaf grows → K and HOMEOPATHY appear. 1.45s, first page of a visit only. */
+.intro .sw-mask { stroke-dasharray: 820; stroke-dashoffset: 820; animation: k-draw .7s var(--ease-draw) forwards; }
 .intro .leaf-grow { animation: k-grow .6s var(--ease-grow) .5s both; }
-.intro .k-rib { stroke-dasharray: 66; stroke-dashoffset: 66; animation: k-draw .35s ease-out 1s forwards; }
-.intro .k-letter { animation: k-in .4s var(--ease-out) 1s both; }
+.intro .k-letter { animation: k-in .4s var(--ease-out) .95s both; }
+.intro .k-text { animation: k-in .4s var(--ease-out) 1.05s both; }
 @keyframes k-draw { to { stroke-dashoffset: 0; } }
 @keyframes k-grow { from { transform: scale(0) rotate(-20deg); } to { transform: none; } }
-@keyframes k-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes k-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 /* Hover / tap: the leaf sways on its base (separate <g>, never clashes with the intro) */
 @media (hover: hover) { .brand:hover .leaf-sway { animation: k-sway 1.2s ease-in-out; } }

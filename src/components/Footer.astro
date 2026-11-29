@@ -1,5 +1,4 @@
 ---
-import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { site, type Lang } from '../data/site';
 import { branches } from '../data/branches';
@@ -22,7 +21,7 @@ const year = new Date().getFullYear();
   <div class="wrap grid">
     <div class="about">
       <a class="f-brand" href={`${p}/`}>
-        <Logo variant="onColour" size={64} />
+        <img src="/logo-badge.svg" width="72" height="72" alt="" loading="lazy" decoding="async" />
         <span>{site.name[lang]}</span>
       </a>
       <p>{site.doctor.name[lang]}, {site.doctor.qualifications}</p>
@@ -60,7 +59,7 @@ const year = new Date().getFullYear();
   .site-footer p { font-size: 17px; line-height: 1.6; }
   .site-footer a { color: #fff; }
   .f-brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 22px; line-height: 1.2; text-decoration: none; margin-bottom: 10px; }
-  .f-brand :global(.logo) { flex: none; }
+  .f-brand img { flex: none; }
   .reg { font-weight: 700; }
   .about a { display: inline-flex; align-items: center; min-height: 44px; }
   .social { display: flex; gap: 20px; font-weight: 700; }

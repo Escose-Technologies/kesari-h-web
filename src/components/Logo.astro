@@ -1,53 +1,31 @@
 ---
-// The Kesari mark, redrawn from the Chomu flex board (see brand/ and PLAN.md §6).
-// Inline SVG so it can animate. Animation CSS lives in global.css (.intro …).
+// The Kesari logo, traced from the clinic's own artwork (brand/source/fb-profile-logo.jpg).
+// Inline SVG so it can animate; the animation CSS lives in global.css (.intro …).
+// For static uses (footer, social) prefer <img src="/logo.svg"> or /logo-badge.svg.
+import { LOGO_VIEWBOX, SWOOSH, LEAF, K, TEXT } from './logo-paths';
+
 interface Props {
-  /** 'onColour' adds the white outline used on the red board / saffron backgrounds. */
-  variant?: 'default' | 'onColour';
   size?: number;
+  /** Show the "HOMEOPATHY" wordmark inside the ring. */
+  withText?: boolean;
   class?: string;
 }
-const { variant = 'default', size = 52, class: cls } = Astro.props;
+const { size = 60, withText = true, class: cls } = Astro.props;
 
 // Each instance needs its own mask id.
 const g = globalThis as unknown as { __kLogo?: number };
 g.__kLogo = (g.__kLogo ?? 0) + 1;
 const maskId = `k-swm-${g.__kLogo}`;
-
-const SWOOSH = 'M47 24A47 47 0 1 0 104.8 79.2A43 43 0 1 1 47 24Z';
-const LEAF = 'M46.5 24.5C58 2 96 -6 118 32C98 38 66 40 46.5 24.5Z';
-const onColour = variant === 'onColour';
 ---
-<svg class:list={['logo', { 'logo--on-colour': onColour }, cls]} viewBox="2 -2 124 124"
-  width={size} height={size} aria-hidden="true" focusable="false">
+<svg class:list={['logo', cls]} viewBox={LOGO_VIEWBOX} width={size} height={size} aria-hidden="true" focusable="false">
   <defs>
-    <mask id={maskId} maskUnits="userSpaceOnUse" x="-20" y="-20" width="170" height="170">
-      <path class="sw-mask" d="M53 20A45 45 0 1 0 110 70" fill="none" stroke="#fff" stroke-width="28" />
+    <!-- A thick stroke drawn along the ring uncovers the swoosh during the intro -->
+    <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="500" height="520">
+      <path class="sw-mask" d="M172.6 82.9A197 197 0 1 0 430.3 319" fill="none" stroke="#fff" stroke-width="44" />
     </mask>
   </defs>
-  <g mask={`url(#${maskId})`}>
-    {onColour && <path class="k-ol" d={SWOOSH} />}
-    <path class="k-fill" d={SWOOSH} />
-  </g>
-  <g class="leaf-sway"><g class="leaf-grow">
-    {onColour && <path class="k-ol" d={LEAF} />}
-    <path class="k-fill" d={LEAF} />
-    <path class="k-rib" d="M50 26Q80 30 113 31.5" />
-  </g></g>
-  <g class="k-letter">
-    {onColour && (
-      <g class="k-ol">
-        <rect x="44" y="47" width="7.5" height="38" /><rect x="38.5" y="45.5" width="18.5" height="3" rx=".6" />
-        <rect x="38.5" y="83.5" width="18.5" height="3" rx=".6" /><path d="M50 70L76 48.5L80.5 48.5L52 73Z" />
-        <rect x="69" y="45.5" width="17" height="3" rx=".6" /><path d="M57 64.5L63 60.5L88 84L79 84Z" />
-        <rect x="73" y="83.5" width="18" height="3" rx=".6" />
-      </g>
-    )}
-    <g class="k-fill">
-      <rect x="44" y="47" width="7.5" height="38" /><rect x="38.5" y="45.5" width="18.5" height="3" rx=".6" />
-      <rect x="38.5" y="83.5" width="18.5" height="3" rx=".6" /><path d="M50 70L76 48.5L80.5 48.5L52 73Z" />
-      <rect x="69" y="45.5" width="17" height="3" rx=".6" /><path d="M57 64.5L63 60.5L88 84L79 84Z" />
-      <rect x="73" y="83.5" width="18" height="3" rx=".6" />
-    </g>
-  </g>
+  <g mask={`url(#${maskId})`}><path class="k-sw" fill-rule="evenodd" d={SWOOSH} /></g>
+  <g class="leaf-sway"><g class="leaf-grow"><path class="k-leaf" fill-rule="evenodd" d={LEAF} /></g></g>
+  <path class="k-letter" fill-rule="evenodd" d={K} />
+  {withText && <path class="k-text" fill-rule="evenodd" d={TEXT} />}
 </svg>

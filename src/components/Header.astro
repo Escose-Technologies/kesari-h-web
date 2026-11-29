@@ -23,7 +23,7 @@ const secondaryName = site.name[lang === 'hi' ? 'en' : 'hi'];
 <header class="site-header">
   <div class="wrap bar">
     <a class="brand" href={`${p}/`} aria-label={`${primaryName} — ${tr('home.label')}`}>
-      <Logo size={52} />
+      <Logo size={60} />
       <span class="wordmark" lang={lang}>
         <span class="wm-main">{primaryName}</span>
         <span class="wm-sub" lang={lang === 'hi' ? 'en' : 'hi'}>{secondaryName}</span>
@@ -87,7 +87,7 @@ const secondaryName = site.name[lang === 'hi' ? 'en' : 'hi'];
 
   @media (max-width: 380px) {
     .wm-main { font-size: 17px; }
-    .brand :global(.logo) { width: 44px; height: 44px; }
+    .brand :global(.logo) { width: 52px; height: 52px; }
   }
   @media (min-width: 1024px) {
     .nav-mobile { display: none; }
