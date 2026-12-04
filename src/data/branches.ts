@@ -51,8 +51,8 @@ export const branches: Branch[] = [
       region: 'Rajasthan',
       postalCode: '302017',
     },
-    phone: '+919509636212',
-    phoneDisplay: '95096 36212',
+    phone: '+919983742000', // same number for both branches
+    phoneDisplay: '99837 42000',
     // TODO: replace with the branch's own Google Maps share link
     maps: 'https://www.google.com/maps/search/?api=1&query=Kesari+Homoeopathic+Vinayak+Complex+Jagatpura+Jaipur',
     hours: { opens: null, closes: null }, // TODO: confirm timings

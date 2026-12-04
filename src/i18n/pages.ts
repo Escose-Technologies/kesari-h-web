@@ -99,7 +99,7 @@ export const pages = {
       },
       jaipur: {
         metaTitle: 'जगतपुरा, जयपुर में होम्योपैथिक डॉक्टर – केसरी होम्योपैथिक हॉस्पिटल',
-        description: 'जयपुर (जगतपुरा) में होम्योपैथिक इलाज: केसरी होम्योपैथिक हॉस्पिटल, विनायक कॉम्प्लेक्स, 7 नं. चौराहा, जगतपुरा फ्लाईओवर रोड। डॉ. दिनेश श्योराण (BHMS)। कॉल 95096 36212।',
+        description: 'जयपुर (जगतपुरा) में होम्योपैथिक इलाज: केसरी होम्योपैथिक हॉस्पिटल, विनायक कॉम्प्लेक्स, 7 नं. चौराहा, जगतपुरा फ्लाईओवर रोड। डॉ. दिनेश श्योराण (BHMS)। कॉल 99837 42000।',
         h1: 'केसरी होम्योपैथिक हॉस्पिटल, जयपुर',
         lead: 'जगतपुरा में 7 नंबर चौराहे के पास, विनायक कॉम्प्लेक्स में।',
         how: 'जगतपुरा फ्लाईओवर रोड पर 7 नंबर चौराहा (7 नंबर बस स्टैंड) के पास, विनायक कॉम्प्लेक्स, दुकान नं. 11।',
@@ -240,7 +240,7 @@ export const pages = {
       },
       jaipur: {
         metaTitle: 'Homeopathy Doctor in Jagatpura, Jaipur – Kesari Homoeopathic Hospital',
-        description: 'Homoeopathic treatment in Jaipur (Jagatpura): Kesari Homoeopathic Hospital, Vinayak Complex, 7 No. Chauraha, Jagatpura Flyover Road. Dr. Dinesh Shyoran (BHMS). Call 95096 36212.',
+        description: 'Homoeopathic treatment in Jaipur (Jagatpura): Kesari Homoeopathic Hospital, Vinayak Complex, 7 No. Chauraha, Jagatpura Flyover Road. Dr. Dinesh Shyoran (BHMS). Call 99837 42000.',
         h1: 'Kesari Homoeopathic Hospital, Jaipur',
         lead: 'In Vinayak Complex, near 7 No. Chauraha, Jagatpura.',
         how: 'On Jagatpura Flyover Road near 7 No. Chauraha (7 No. bus stand), Vinayak Complex, Shop No. 11.',
