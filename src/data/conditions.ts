@@ -1,7 +1,7 @@
 // Conditions shown on the homepage and the Diseases page. Slugs are reused for /diseases/<slug>/ pages.
 // Wording rule (PLAN.md §13): "treatment available" — never "cure", "guarantee" or "100%".
 export type ConditionIcon =
-  | 'kidney' | 'skin' | 'hair' | 'lungs' | 'stomach' | 'female' | 'heart' | 'joint';
+  | 'kidney' | 'skin' | 'hair' | 'lungs' | 'stomach' | 'female' | 'heart' | 'joint' | 'piles';
 
 export type Condition = {
   slug: string;
@@ -25,7 +25,10 @@ export const conditions: Condition[] = [
     covers: { hi: 'दमा, एलर्जिक खाँसी, साइनस', en: 'Asthma, allergic cough, sinus' } },
   { slug: 'stomach', icon: 'stomach',
     name: { hi: 'पेट रोग', en: 'Stomach problems' },
-    covers: { hi: 'एसिडिटी, गैस, कब्ज़, बवासीर', en: 'Acidity, gas, constipation, piles' } },
+    covers: { hi: 'एसिडिटी, गैस, कब्ज़, IBS', en: 'Acidity, gas, constipation, IBS' } },
+  { slug: 'piles', icon: 'piles',
+    name: { hi: 'बवासीर', en: 'Piles' },
+    covers: { hi: 'बवासीर, फ़िशर, मल त्याग में दर्द व ख़ून', en: 'Piles, fissure, pain and bleeding with stool' } },
   { slug: 'womens-health', icon: 'female',
     name: { hi: 'महिला रोग', en: "Women's health" },
     covers: { hi: 'PCOD, अनियमित माहवारी, थायरॉइड', en: 'PCOD, irregular periods, thyroid' } },
